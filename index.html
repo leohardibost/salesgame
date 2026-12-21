@@ -284,6 +284,168 @@
     </div>
 
     <!-- ======================================================================= -->
+    <!-- MODALE : SYNCHRONISATION GOOGLE SHEET EN DIRECT & KIT DE DÉMARRAGE      -->
+    <!-- ======================================================================= -->
+    <div id="sheetSyncModal" class="hidden fixed inset-0 z-[95] bg-velvet/90 backdrop-blur-md flex items-start lg:items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-3xl glass-card gold-trim rounded-3xl p-5 sm:p-7 space-y-5 relative shadow-2xl my-auto">
+            <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-leeto/20 border border-leeto/40 flex items-center justify-center text-leeto">
+                        <i class="ph-fill ph-table text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-black text-lg sm:text-xl text-white leading-none">SYNCHRO GOOGLE SHEET EN CONTINU</h3>
+                        <span class="text-xs text-slate-400">Modifiez vos questions dans Google Sheets : le jeu se met à jour automatiquement !</span>
+                    </div>
+                </div>
+                <button onclick="closeSheetSyncModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Statut actuel de la base de questions -->
+            <div class="p-4 rounded-2xl bg-velvet/95 border border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span id="sheetModalStatusDot" class="w-3 h-3 rounded-full bg-amber-400"></span>
+                    <div>
+                        <div id="sheetModalStatusTitle" class="text-xs font-extrabold uppercase tracking-wider text-white">Base locale intégrée active</div>
+                        <p id="sheetModalStatsText" class="text-[11px] text-slate-400 mt-0.5"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="syncFromGoogleSheet(false)" class="px-3.5 py-2 rounded-xl bg-leeto hover:bg-emerald-400 text-velvet font-display font-black text-xs flex items-center gap-1.5 transition">
+                        <i class="ph-bold ph-arrows-clockwise"></i>
+                        <span>Synchroniser maintenant</span>
+                    </button>
+                    <button type="button" onclick="disconnectGoogleSheet()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-neonPink/20 border border-white/10 text-slate-300 hover:text-neonPink font-bold text-xs transition">
+                        Reset local
+                    </button>
+                </div>
+            </div>
+
+            <!-- Étape 1 : Exporter les modèles CSV vers un Google Sheet -->
+            <div class="p-4 rounded-2xl bg-velvet/90 border border-white/10 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-gold">1. Initialiser votre Google Sheet (4 onglets)</span>
+                    <span class="text-[11px] text-slate-400">Fichier &gt; Importer dans Google Sheets</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Créez un Google Sheet avec 4 onglets nommés exactement <strong class="text-white font-mono">Roleplay</strong>, <strong class="text-white font-mono">Battlecards</strong>, <strong class="text-white font-mono">Quiz</strong> et <strong class="text-white font-mono">Audit</strong>. Téléchargez nos modèles pré-remplis avec les questions actuelles propres :
+                </p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button type="button" onclick="downloadTemplateCsv('Roleplay')" class="py-2 px-3 rounded-xl bg-panel hover:bg-white/10 border border-leeto/35 text-xs font-bold text-leeto flex items-center justify-center gap-1.5 transition">
+                        <i class="ph-bold ph-download-simple"></i> Roleplay.csv
+                    </button>
+                    <button type="button" onclick="downloadTemplateCsv('Battlecards')" class="py-2 px-3 rounded-xl bg-panel hover:bg-white/10 border border-neonPink/35 text-xs font-bold text-neonPink flex items-center justify-center gap-1.5 transition">
+                        <i class="ph-bold ph-download-simple"></i> Battlecards.csv
+                    </button>
+                    <button type="button" onclick="downloadTemplateCsv('Quiz')" class="py-2 px-3 rounded-xl bg-panel hover:bg-white/10 border border-gold/35 text-xs font-bold text-gold flex items-center justify-center gap-1.5 transition">
+                        <i class="ph-bold ph-download-simple"></i> Quiz.csv
+                    </button>
+                    <button type="button" onclick="downloadTemplateCsv('Audit')" class="py-2 px-3 rounded-xl bg-panel hover:bg-white/10 border border-neonCyan/35 text-xs font-bold text-neonCyan flex items-center justify-center gap-1.5 transition">
+                        <i class="ph-bold ph-download-simple"></i> Audit.csv
+                    </button>
+                </div>
+            </div>
+
+            <!-- Étape 2 : Coller l'URL du Google Sheet partagé en lecture -->
+            <div class="p-4 rounded-2xl bg-velvet/90 border border-leeto/40 space-y-3">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-leeto">2. Connecter le lien du Google Sheet (Lecture en direct)</span>
+                    <p class="text-xs text-slate-300 mt-1">
+                        Dans Google Sheets, cliquez sur <strong>Partager</strong> → <em>« Tous les utilisateurs disposant du lien : <strong>Lecteur</strong> »</em>, puis collez l'URL ci-dessous :
+                    </p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="url" id="gsheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/1AbCdEf.../edit"
+                        class="flex-1 bg-panel border border-white/20 focus:border-leeto rounded-xl px-3.5 py-2.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none">
+                    <button type="button" onclick="saveAndSyncSheet()" class="px-4 py-2.5 rounded-xl bg-leeto hover:bg-emerald-400 text-velvet font-display font-black text-xs shrink-0 transition">
+                        Enregistrer &amp; Synchro
+                    </button>
+                </div>
+            </div>
+
+            <!-- Étape 3 : Optionnel - Retours "🚩 Signaler" directs dans le Sheet + Config GitHub Pages -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl bg-velvet/90 border border-white/10 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-neonPink">3. Webhook « 🚩 Signaler » (Optionnel)</span>
+                        <button type="button" onclick="copyAppsScriptCode()" class="text-[11px] text-gold hover:underline font-bold">Copier Apps Script</button>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Pour que le bouton <strong>🚩 Signaler</strong> écrive automatiquement dans un onglet <code class="text-white">Signalements</code>, collez l'URL Web App Google Apps Script :
+                    </p>
+                    <input type="url" id="gsheetWebhookInput" placeholder="https://script.google.com/macros/s/.../exec"
+                        onchange="saveWebhookUrl(this.value)"
+                        class="w-full bg-panel border border-white/15 focus:border-neonPink rounded-xl px-3 py-2 text-[11px] font-mono text-white placeholder-slate-500 focus:outline-none">
+                    <div class="flex items-center justify-between pt-1 text-[11px]">
+                        <span id="localReportsCountLabel" class="text-slate-400">0 signalement local</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="exportLocalReportsCsv()" class="text-leeto hover:underline font-bold">Exporter CSV</button>
+                            <button type="button" onclick="clearLocalReports()" class="text-slate-400 hover:text-white underline">Vider</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-velvet/90 border border-gold/30 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-gold">4. Figer pour toute l'équipe (GitHub Pages)</span>
+                        <button type="button" onclick="copyGithubSheetConfig()" class="text-[11px] text-leeto hover:underline font-bold">Copier config</button>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Pour que tous les Sales sur votre lien GitHub Pages soient connectés au Google Sheet sans rien configurer, remplacez ces 2 lignes en haut du <code class="text-white">&lt;script&gt;</code> :
+                    </p>
+                    <textarea id="githubSheetSnippet" readonly rows="3"
+                        class="w-full bg-black/50 border border-white/10 rounded-xl p-2 font-mono text-[10px] text-emerald-300 focus:outline-none resize-none"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- MODALE : 🚩 SIGNALER UNE INCOHÉRENCE / AMÉLIORER UNE QUESTION           -->
+    <!-- ======================================================================= -->
+    <div id="reportQuestionModal" class="hidden fixed inset-0 z-[96] bg-velvet/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-lg glass-card border-2 border-neonPink/50 rounded-3xl p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🚩</span>
+                    <div>
+                        <h3 class="font-display font-black text-lg text-white leading-none">SIGNALER / AMÉLIORER CE CONTENU</h3>
+                        <span id="reportModalGameTag" class="text-[11px] text-neonPink font-bold uppercase">Mini-Jeu</span>
+                    </div>
+                </div>
+                <button onclick="closeReportModal()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-3 rounded-xl bg-velvet border border-white/10 text-xs text-slate-300 space-y-1">
+                <div class="text-[10px] font-extrabold uppercase text-slate-400">Élément concerné :</div>
+                <p id="reportTargetPreview" class="font-semibold text-white line-clamp-3"></p>
+            </div>
+
+            <form onsubmit="submitQuestionReport(event)" class="space-y-3">
+                <div>
+                    <label for="reportCommentInput" class="block text-xs font-extrabold uppercase text-gold mb-1">Ce qu'il faut corriger ou ajouter :</label>
+                    <textarea id="reportCommentInput" rows="3" required
+                        placeholder="Ex: Préciser que ce concurrent ne fait pas les comptes AEP/ASC, reformuler l'objection, mettre à jour un chiffre..."
+                        class="w-full bg-velvet border border-white/20 focus:border-neonPink rounded-xl p-3 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none resize-none"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeReportModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300">
+                        Annuler
+                    </button>
+                    <button type="submit" id="reportSubmitBtn" class="px-5 py-2.5 rounded-xl bg-neonPink hover:bg-pink-500 text-white font-display font-black text-xs sm:text-sm flex items-center gap-1.5 transition">
+                        <i class="ph-bold ph-paper-plane-tilt"></i>
+                        <span>Envoyer le signalement</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
     <!-- MODALE PLEIN ÉCRAN : OUVERTURE DE LA TABLE — CHOISISSEZ LES JOUEURS     -->
     <!-- Affichée systématiquement au lancement pour une sélection 100% manuelle -->
     <!-- ======================================================================= -->
@@ -524,6 +686,13 @@
 
             <!-- Actions permanentes : Gérer les joueurs, Son & Classement Mobile -->
             <div class="flex items-center gap-2">
+                <button onclick="openSheetSyncModal()" id="headerSheetBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl glass-card hover:border-leeto/50 text-xs sm:text-sm font-bold text-slate-200 transition" title="Connecter ou synchroniser le Google Sheet des questions">
+                    <span id="headerSheetDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    <span id="headerSheetLabel" class="hidden sm:inline">Sheet</span>
+                </button>
+                <button onclick="syncFromGoogleSheet(false)" id="headerQuickSyncBtn" class="hidden items-center justify-center p-2 rounded-xl bg-leeto/15 hover:bg-leeto/30 border border-leeto/40 text-leeto transition" title="Rafraîchir les questions depuis Google Sheets maintenant">
+                    <i id="headerQuickSyncIcon" class="ph-bold ph-arrows-clockwise text-base"></i>
+                </button>
                 <button onclick="openLobbyModal(true)" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gold/20 hover:bg-gold/30 border border-gold/50 text-gold font-display font-bold text-xs sm:text-sm transition shadow-sm">
                     <span>👥 Choisir / Gérer les joueurs</span>
                 </button>
@@ -728,9 +897,28 @@
                 <!-- ÉTAPE 2 : MACHINE À SOUS À 3 ROULEAUX INDÉPENDANTS -->
                 <div class="casino-felt rounded-3xl p-6 lg:p-7 relative overflow-hidden">
                     <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
-                        <div>
-                            <span class="px-3 py-1 rounded-full bg-gold/20 text-gold font-bold text-xs uppercase tracking-wider border border-gold/40">Brief Aléatoire & Relance Individuelle</span>
-                            <h3 class="font-display font-black text-2xl text-white mt-1">MACHINE À SOUS ROLEPLAY</h3>
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-gold/20 text-gold font-bold text-xs uppercase tracking-wider border border-gold/40">Brief Cohérent par Segment</span>
+                                <span id="activeSegmentBadge" class="px-3 py-1 rounded-full bg-leeto/20 text-leeto font-extrabold text-xs border border-leeto/40">🏛️ Segment : CSE ≥ 50 sal.</span>
+                                <button type="button" onclick="openReportModal('Roleplay')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-neonPink/25 text-slate-300 hover:text-neonPink text-xs font-bold transition" title="Signaler une incohérence sur ce tirage">
+                                    🚩 Signaler
+                                </button>
+                            </div>
+                            <h3 class="font-display font-black text-2xl text-white">MACHINE À SOUS ROLEPLAY</h3>
+                            <!-- Sélecteur de segment pour verrouiller ou laisser en tirage auto-cohérent -->
+                            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                <span class="text-[11px] text-slate-300 font-semibold mr-1">Cible :</span>
+                                <button type="button" onclick="setRoleplaySegmentMode('AUTO')" id="seg-btn-AUTO" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-gold text-velvet transition">
+                                    🎲 Auto (100% cohérent)
+                                </button>
+                                <button type="button" onclick="setRoleplaySegmentMode('CSE')" id="seg-btn-CSE" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 text-slate-200 hover:bg-white/20 transition">
+                                    🏛️ CSE (≥ 50 sal.)
+                                </button>
+                                <button type="button" onclick="setRoleplaySegmentMode('PME')" id="seg-btn-PME" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 text-slate-200 hover:bg-white/20 transition">
+                                    🚀 PME sans CSE (&lt; 50 sal.)
+                                </button>
+                            </div>
                         </div>
                         <button onclick="spinAllSlotReels()" id="slotLeverBtn" class="py-3.5 px-7 rounded-2xl bg-gradient-to-r from-gold to-amber-400 hover:from-amber-300 hover:to-gold text-velvet font-display font-black text-base sm:text-lg shadow-arcade-gold btn-arcade-gold flex items-center gap-2">
                             <span>🎰 LANCER LES 3 ROULEAUX</span>
@@ -793,22 +981,29 @@
 
                 <!-- ÉTAPE 3 : CHRONO ROLEPLAY & VOTE DE L'ÉQUIPE -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <!-- Chronomètre -->
+                    <!-- Chronomètre Ascendant (00:00 -> +) -->
                     <div class="lg:col-span-5 glass-card rounded-3xl p-6 flex flex-col justify-between">
-                        <div class="flex items-center justify-between">
-                            <span class="px-3 py-1 rounded-full bg-neonCyan/15 text-neonCyan font-bold text-xs uppercase tracking-wider border border-neonCyan/30">Chrono Roleplay</span>
-                            <div class="flex items-center gap-1.5">
-                                <button onclick="setDuelDuration(120)" id="dur120" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-leeto text-velvet">2 MIN</button>
-                                <button onclick="setDuelDuration(180)" id="dur180" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-white/10 text-slate-300 hover:bg-white/20">3 MIN</button>
-                            </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full bg-neonCyan/15 text-neonCyan font-bold text-xs uppercase tracking-wider border border-neonCyan/30 flex items-center gap-1.5">
+                                <i class="ph-bold ph-timer"></i> Chronomètre
+                            </span>
+                            <span id="duelChronoPaceBadge" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-white/10 text-slate-300">
+                                Prêt • 00:00
+                            </span>
                         </div>
 
                         <div class="my-5 text-center">
                             <div id="duelTimerDisplay" class="font-mono font-black text-6xl tracking-tight text-white drop-shadow-[0_0_18px_rgba(0,229,153,0.3)]">
-                                02:00
+                                00:00
                             </div>
-                            <div class="w-full bg-velvet h-2.5 rounded-full mt-4 overflow-hidden border border-white/10">
-                                <div id="duelTimerBar" class="bg-gradient-to-r from-leeto to-gold h-full w-full transition-all duration-500"></div>
+                            <!-- Jauge visuelle de repère (repères 2 min & 3 min sans jamais couper le roleplay) -->
+                            <div class="w-full bg-velvet h-2.5 rounded-full mt-4 overflow-hidden border border-white/10 relative">
+                                <div id="duelTimerBar" class="bg-gradient-to-r from-leeto via-gold to-neonPink h-full w-0 transition-all duration-500"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1.5 font-mono">
+                                <span>00:00</span>
+                                <span id="duelLastTimeLabel" class="text-slate-300 font-sans font-semibold">Repères : 2 min • 3 min</span>
+                                <span>03:00+</span>
                             </div>
                         </div>
 
@@ -939,9 +1134,14 @@
                         <!-- Carte Objection -->
                         <div class="lg:col-span-5 bg-velvet/95 border-2 border-white/15 rounded-3xl p-6 flex flex-col justify-between shadow-2xl">
                             <div>
-                                <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+                                <div class="flex items-center justify-between border-b border-white/10 pb-3.5 gap-2">
                                     <span id="bjCardCategory" class="px-3 py-1 rounded-lg bg-neonPink/20 text-neonPink font-extrabold text-xs uppercase tracking-wider border border-neonPink/40">Concurrent</span>
-                                    <span class="font-display font-black text-2xl text-gold">A♠</span>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" onclick="openReportModal('Battlecards')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-neonPink/25 text-slate-300 hover:text-neonPink text-xs font-bold transition" title="Signaler ou améliorer cette Battlecard">
+                                            🚩 Signaler
+                                        </button>
+                                        <span class="font-display font-black text-2xl text-gold">A♠</span>
+                                    </div>
                                 </div>
                                 <div class="my-6">
                                     <span class="text-xs font-bold uppercase tracking-widest text-slate-400">Objection du prospect CSE / DRH :</span>
@@ -1074,7 +1274,12 @@
                 <!-- Tapis Question QCM -->
                 <div class="casino-felt rounded-3xl p-6 lg:p-8 space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span id="quizTopicTag" class="px-3 py-1 rounded-full bg-leeto/20 text-leeto font-extrabold text-xs uppercase tracking-wider border border-leeto/40">URSSAF 2026 / 2027</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="quizTopicTag" class="px-3 py-1 rounded-full bg-leeto/20 text-leeto font-extrabold text-xs uppercase tracking-wider border border-leeto/40">URSSAF 2026 / 2027</span>
+                            <button type="button" onclick="openReportModal('Quiz')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-neonPink/25 text-slate-300 hover:text-neonPink text-xs font-bold transition" title="Signaler ou améliorer cette question">
+                                🚩 Signaler
+                            </button>
+                        </div>
                         <span id="quizCurrentStakeLabel" class="font-mono text-xs sm:text-sm text-gold font-bold">Mise : +50 🪙 si juste / -50 🪙 si faux</span>
                     </div>
 
@@ -1167,7 +1372,12 @@
                     <!-- Écran En Jeu -->
                     <div id="auditPlayScreen" class="hidden space-y-5 my-auto">
                         <div class="flex items-center justify-between">
-                            <span id="auditCaseCounter" class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs font-bold">Cas 1 / 14</span>
+                            <div class="flex items-center gap-2">
+                                <span id="auditCaseCounter" class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs font-bold">Cas 1 / 14</span>
+                                <button type="button" onclick="openReportModal('Audit')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-neonPink/25 text-slate-300 hover:text-neonPink text-xs font-bold transition" title="Signaler ce cas pratique">
+                                    🚩 Signaler
+                                </button>
+                            </div>
                             <span class="text-xs text-slate-300 font-semibold">En piste : <strong id="auditRunningPlayer" class="text-neonCyan">—</strong></span>
                         </div>
 
@@ -1220,13 +1430,15 @@
     <!-- ======================================================================= -->
     <script>
         /* =====================================================================
-           0. SAS DE VERROUILLAGE PAR MOT DE PASSE (GITHUB PAGES)
+           0. SAS DE VERROUILLAGE PAR MOT DE PASSE & CONFIG GOOGLE SHEET
            ---------------------------------------------------------------------
            Mot de passe par défaut : LEETO-VIP
-           Pour le modifier avant publication sur GitHub Pages, utilisez le bouton
-           cadenas 🔒 en haut à droite de l'outil et remplacez la ligne ci-dessous.
+           Pour figer votre Google Sheet pour toute l'équipe sur GitHub Pages,
+           collez son lien dans DEFAULT_GOOGLE_SHEET_URL ci-dessous.
            ===================================================================== */
         const VIP_ENCODED_KEY = [102, 111, 111, 126, 101, 7, 124, 99, 122];
+        const DEFAULT_GOOGLE_SHEET_URL = "";
+        const DEFAULT_FEEDBACK_WEBHOOK_URL = "";
         const VIP_XOR_SALT = 42;
         const VIP_AUTH_SESSION_KEY = 'leeto_casino_vip_unlocked_v1';
         const VIP_AUTH_REMEMBER_KEY = 'leeto_casino_vip_remember_v1';
@@ -2480,40 +2692,120 @@
             document.getElementById('rewardProspectName').textContent = pB ? pB.name : '—';
         }
 
-        /* MACHINE À SOUS À 3 ROULEAUX (AVEC RELANCE INDIVIDUELLE) */
-        const REEL_DATA = {
-            1: [
-                "Trésorier CSE débordé sur Excel (180 salariés)",
-                "Secrétaire CSE méfiant envers le tout-digital (320 salariés)",
-                "DRH d'une PME de 42 salariés sans CSE",
-                "Élu CSE attaché aux chèques cadeaux papier (250 salariés)",
-                "Binôme DAF + Secrétaire CSE en appel d'offres (480 salariés)",
-                "Nouveau bureau CSE fraîchement élu héritant d'une compta floue (140 salariés)"
-            ],
-            2: [
-                "Déjà engagé chez HelloCSE (« c'est moins cher »)",
-                "En démo finale avec HappyPal (« l'app est super jolie »)",
-                "Salariés équipés de la carte Swile / Comitéo",
-                "Commande uniquement des cartes Noël chez Glady / Pluxee",
-                "Utilise WiiSmile ou Ekipea",
-                "Tout sur Excel + compte bancaire traditionnel (BNP / Crédit Mutuel) + factures papier"
-            ],
-            3: [
-                "Placer la séparation stricte des comptes AEP / ASC avec IBAN dédiés",
-                "Expliquer l'effet de seuil URSSAF (redressement dès le 1er euro au-delà de 200 € en 2026 / 204 € en 2027)",
-                "Poser 3 questions ouvertes de découverte avant de citer une fonctionnalité Leeto",
-                "Valoriser la modération des factures de subventions par les équipes Leeto",
-                "Alerter sur la fin de tolérance URSSAF du critère d'ancienneté au 31/12/2026",
-                "Décrocher un next step daté avec Trésorier + Secrétaire réunis"
-            ]
-        };
+        /* =====================================================================
+           MACHINE À SOUS À 3 ROULEAUX COHÉRENTS PAR SEGMENT (CSE vs PME < 50)
+           ---------------------------------------------------------------------
+           Garantit qu'un DRH de PME sans CSE n'a JAMAIS de comptes AEP/ASC,
+           de Trésorier CSE ou de concurrent pur CSE, et évite les combos flous.
+           ===================================================================== */
+        const DEFAULT_ROLEPLAY_ITEMS = [
+            // --- SEGMENT CSE (≥ 50 SALARIÉS : ÉLUS CSE, TRÉSORIER, SECRÉTAIRE) ---
+            { segment: "CSE", reel: 1, text: "Trésorier CSE débordé par ses tableaux et factures (180 salariés)" },
+            { segment: "CSE", reel: 1, text: "Secrétaire CSE méfiant envers le tout-digital pour ses équipes terrain (320 salariés)" },
+            { segment: "CSE", reel: 1, text: "Élu CSE très attaché à la remise de chèques cadeaux papier à Noël (250 salariés)" },
+            { segment: "CSE", reel: 1, text: "Binôme Trésorier + Secrétaire CSE en appel d'offres renouvellement (460 salariés)" },
+            { segment: "CSE", reel: 1, text: "Nouveau bureau CSE fraîchement élu qui hérite d'une comptabilité floue (145 salariés)" },
+            { segment: "CSE", reel: 1, text: "Trésorier CSE qui gère seul tous les remboursements salariés le soir (115 salariés)" },
+
+            { segment: "CSE", reel: 2, text: "Actuellement engagé chez HelloCSE (« leur abonnement est moins cher »)" },
+            { segment: "CSE", reel: 2, text: "En phase finale avec HappyPal (« les élus aiment beaucoup leur interface »)" },
+            { segment: "CSE", reel: 2, text: "Poussé par la RH à prendre Comitéo / Swile CSE car l'entreprise a les titres-resto Swile" },
+            { segment: "CSE", reel: 2, text: "Commande uniquement des cartes cadeaux Noël chez Glady une fois par an" },
+            { segment: "CSE", reel: 2, text: "Distribue uniquement des chèques cadeaux papier Pluxee / TirGroupé en fin d'année" },
+            { segment: "CSE", reel: 2, text: "Tout sur Excel + un seul compte bancaire traditionnel (Crédit Mutuel / BNP)" },
+            { segment: "CSE", reel: 2, text: "Bilan revu par un expert-comptable CSE en fin d'année, mais gestion manuelle toute l'année" },
+
+            { segment: "CSE", reel: 3, text: "Placer la séparation stricte des 2 comptes AEP et ASC avec 2 IBAN dédiés" },
+            { segment: "CSE", reel: 3, text: "Expliquer l'effet de seuil URSSAF (redressement dès le 1er euro au-delà de 200 € en 2026 / 204 € en 2027)" },
+            { segment: "CSE", reel: 3, text: "Poser 3 questions ouvertes de découverte avant de citer la moindre fonctionnalité Leeto" },
+            { segment: "CSE", reel: 3, text: "Valoriser la modération des factures de subventions salariés par les équipes Leeto" },
+            { segment: "CSE", reel: 3, text: "Alerter sur la fin de tolérance URSSAF du critère d'ancienneté au 31/12/2026" },
+            { segment: "CSE", reel: 3, text: "Expliquer que la brique compta/gestion Leeto est finançable sur le budget AEP (0,20 %)" },
+            { segment: "CSE", reel: 3, text: "Décrocher un next step daté réunissant Trésorier + Secrétaire du CSE" },
+
+            // --- SEGMENT PME (< 50 SALARIÉS SANS CSE : DRH, DIRIGEANT, OFFICE MANAGER) ---
+            { segment: "PME", reel: 1, text: "DRH d'une PME de 38 salariés (sans CSE) qui veut dynamiser sa marque employeur" },
+            { segment: "PME", reel: 1, text: "Dirigeant / CEO d'une PME de 26 salariés (sans CSE) attentif au ROI de chaque euro" },
+            { segment: "PME", reel: 1, text: "Office Manager d'une entreprise de 42 salariés (sans CSE) qui manque de temps administratif" },
+            { segment: "PME", reel: 1, text: "Responsable RH / RAF d'une PME de 34 salariés (sans CSE) soucieux d'être carré avec l'URSSAF" },
+
+            { segment: "PME", reel: 2, text: "Compare avec une proposition WiiSmile (« forfait mensuel tout-en-un par salarié »)" },
+            { segment: "PME", reel: 2, text: "Achète juste des cartes cadeaux Noël chez Glady ou Pluxee une fois par an" },
+            { segment: "PME", reel: 2, text: "Verse aujourd'hui des primes exceptionnelles sur fiche de paie (lourdement chargées)" },
+            { segment: "PME", reel: 2, text: "N'a encore aucun outil avantages et pense que Leeto est réservé aux grands CSE" },
+
+            { segment: "PME", reel: 3, text: "Comparer le coût d'une prime chargée vs 200 € de carte cadeau exonérée URSSAF (204 € en 2027)" },
+            { segment: "PME", reel: 3, text: "Poser 3 questions ouvertes sur leurs enjeux RH avant de pitcher l'offre PME Leeto" },
+            { segment: "PME", reel: 3, text: "Expliquer le cumul exonéré Noël salarié + Noël enfants (≤ 16 ans) même sans CSE" },
+            { segment: "PME", reel: 3, text: "Valoriser la cagnotte sport/culture avec modération des factures par Leeto (zéro gestion RH)" },
+            { segment: "PME", reel: 3, text: "Alerter sur l'interdiction du critère d'ancienneté au 01/01/2027 pour attribuer les cartes cadeaux" },
+            { segment: "PME", reel: 3, text: "Décrocher un next step daté avec le Dirigeant pour valider l'enveloppe annuelle par salarié" }
+        ];
+
+        let ROLEPLAY_ITEMS = JSON.parse(JSON.stringify(DEFAULT_ROLEPLAY_ITEMS));
+        let roleplaySegmentMode = 'AUTO'; // 'AUTO', 'CSE', 'PME'
+        let currentRoleplaySegment = 'CSE'; // Segment verrouillé du tirage en cours
 
         const reelTimers = { 1: null, 2: null, 3: null };
 
+        function getAvailableRoleplaySegments() {
+            const hasCSE = [1, 2, 3].every(r => ROLEPLAY_ITEMS.some(i => (i.segment === 'CSE' || i.segment === 'ALL') && i.reel === r));
+            const hasPME = [1, 2, 3].every(r => ROLEPLAY_ITEMS.some(i => (i.segment === 'PME' || i.segment === 'ALL') && i.reel === r));
+            return { hasCSE, hasPME };
+        }
+
+        function getReelPoolForSegment(segment, reelNum) {
+            const pool = ROLEPLAY_ITEMS
+                .filter(i => i.reel === reelNum && (i.segment === segment || i.segment === 'ALL'))
+                .map(i => i.text);
+            if (pool.length > 0) return pool;
+            return DEFAULT_ROLEPLAY_ITEMS.filter(i => i.reel === reelNum && i.segment === segment).map(i => i.text);
+        }
+
+        function updateSegmentBadgesUI() {
+            const badge = document.getElementById('activeSegmentBadge');
+            if (badge) {
+                if (currentRoleplaySegment === 'PME') {
+                    badge.className = 'px-3 py-1 rounded-full bg-neonCyan/20 text-neonCyan font-extrabold text-xs border border-neonCyan/40';
+                    badge.textContent = '🚀 Scénario : PME < 50 sal. (Sans CSE)';
+                } else {
+                    badge.className = 'px-3 py-1 rounded-full bg-leeto/20 text-leeto font-extrabold text-xs border border-leeto/40';
+                    badge.textContent = '🏛️ Scénario : CSE ≥ 50 salariés';
+                }
+            }
+
+            ['AUTO', 'CSE', 'PME'].forEach(mode => {
+                const btn = document.getElementById(`seg-btn-${mode}`);
+                if (!btn) return;
+                if (roleplaySegmentMode === mode) {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-gold text-velvet transition shadow-sm';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 text-slate-200 hover:bg-white/20 transition';
+                }
+            });
+        }
+
+        function setRoleplaySegmentMode(mode) {
+            roleplaySegmentMode = mode;
+            if (mode === 'CSE' || mode === 'PME') {
+                const prevSeg = currentRoleplaySegment;
+                currentRoleplaySegment = mode;
+                updateSegmentBadgesUI();
+                playSfx('chip');
+                // Si on force un nouveau segment différent du tirage affiché, on relance un trio cohérent !
+                if (prevSeg !== mode) {
+                    spinAllSlotReels();
+                }
+            } else {
+                updateSegmentBadgesUI();
+                playSfx('tick');
+            }
+        }
+
         function spinSingleReel(reelNum, durationMs = 950, isFinalOfBatch = true) {
             const el = document.getElementById(`reel${reelNum}Text`);
-            const list = REEL_DATA[reelNum];
-            if (!el || !list) return;
+            const list = getReelPoolForSegment(currentRoleplaySegment, reelNum);
+            if (!el || !list || list.length === 0) return;
 
             if (reelTimers[reelNum]) clearInterval(reelTimers[reelNum]);
             el.classList.add('reel-spinning');
@@ -2537,54 +2829,80 @@
         }
 
         function spinAllSlotReels() {
+            const avail = getAvailableRoleplaySegments();
+            if (roleplaySegmentMode === 'CSE') {
+                currentRoleplaySegment = 'CSE';
+            } else if (roleplaySegmentMode === 'PME') {
+                currentRoleplaySegment = 'PME';
+            } else {
+                // Mode AUTO : choisit un segment complet (70 % CSE / 30 % PME, proportionnel au terrain Leeto)
+                if (avail.hasCSE && avail.hasPME) {
+                    currentRoleplaySegment = Math.random() < 0.72 ? 'CSE' : 'PME';
+                } else {
+                    currentRoleplaySegment = avail.hasPME ? 'PME' : 'CSE';
+                }
+            }
+            updateSegmentBadgesUI();
+
             spinSingleReel(1, 850, false);
             spinSingleReel(2, 1500, false);
             spinSingleReel(3, 2150, true);
         }
 
-        /* CHRONOMÈTRE & RÉCOMPENSES DUEL */
-        let duelDurationTotal = 120;
-        let duelTimeLeft = 120;
+        /* CHRONOMÈTRE ASCENDANT (00:00 -> +) & RÉCOMPENSES DUEL */
+        let duelElapsedSeconds = 0;
         let duelTimerInterval = null;
+        let duelLastRecordedSeconds = 0;
 
-        function setDuelDuration(sec) {
-            pauseDuelTimer();
-            duelDurationTotal = sec;
-            duelTimeLeft = sec;
-            document.getElementById('dur120').className = sec === 120
-                ? 'px-3 py-1 rounded-lg text-xs font-extrabold bg-leeto text-velvet'
-                : 'px-3 py-1 rounded-lg text-xs font-extrabold bg-white/10 text-slate-300 hover:bg-white/20';
-            document.getElementById('dur180').className = sec === 180
-                ? 'px-3 py-1 rounded-lg text-xs font-extrabold bg-leeto text-velvet'
-                : 'px-3 py-1 rounded-lg text-xs font-extrabold bg-white/10 text-slate-300 hover:bg-white/20';
-            updateDuelTimerUI();
+        function formatElapsedMMSS(totalSec) {
+            const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const s = String(totalSec % 60).padStart(2, '0');
+            return `${m}:${s}`;
         }
 
         function updateDuelTimerUI() {
-            const m = String(Math.floor(duelTimeLeft / 60)).padStart(2, '0');
-            const s = String(duelTimeLeft % 60).padStart(2, '0');
             const disp = document.getElementById('duelTimerDisplay');
-            disp.textContent = `${m}:${s}`;
-            disp.classList.toggle('text-neonPink', duelTimeLeft <= 15 && duelTimeLeft > 0);
-            disp.classList.toggle('text-white', !(duelTimeLeft <= 15 && duelTimeLeft > 0));
-            document.getElementById('duelTimerBar').style.width = `${(duelTimeLeft / duelDurationTotal) * 100}%`;
+            const bar = document.getElementById('duelTimerBar');
+            const pace = document.getElementById('duelChronoPaceBadge');
+
+            disp.textContent = formatElapsedMMSS(duelElapsedSeconds);
+
+            // Jauge visuelle progressive sur une base indicative de 3 minutes (180s), sans jamais bloquer le chrono
+            const pct = Math.min(100, (duelElapsedSeconds / 180) * 100);
+            bar.style.width = `${pct}%`;
+
+            if (duelElapsedSeconds === 0 && !duelTimerInterval) {
+                disp.className = 'font-mono font-black text-6xl tracking-tight text-white drop-shadow-[0_0_18px_rgba(0,229,153,0.3)]';
+                pace.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-white/10 text-slate-300';
+                pace.textContent = 'Prêt • 00:00';
+            } else if (duelElapsedSeconds < 120) {
+                disp.className = 'font-mono font-black text-6xl tracking-tight text-white drop-shadow-[0_0_18px_rgba(0,229,153,0.3)]';
+                pace.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-leeto/20 text-leeto border border-leeto/40';
+                pace.textContent = duelTimerInterval ? '🟢 En cours (< 2 min)' : '⏸ En pause';
+            } else if (duelElapsedSeconds < 180) {
+                disp.className = 'font-mono font-black text-6xl tracking-tight text-gold drop-shadow-[0_0_18px_rgba(255,184,0,0.35)]';
+                pace.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-gold/20 text-gold border border-gold/40';
+                pace.textContent = duelTimerInterval ? '🟡 Zone Closing (2 min+)' : '⏸ En pause (2 min+)';
+            } else {
+                disp.className = 'font-mono font-black text-6xl tracking-tight text-neonPink drop-shadow-[0_0_18px_rgba(255,46,147,0.35)]';
+                pace.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-neonPink/20 text-neonPink border border-neonPink/40';
+                pace.textContent = duelTimerInterval ? '🔥 3 min+ écoulées' : '⏸ En pause (3 min+)';
+            }
         }
 
         function toggleDuelTimer() {
             if (duelTimerInterval) {
                 pauseDuelTimer();
             } else {
-                if (duelTimeLeft <= 0) duelTimeLeft = duelDurationTotal;
                 playSfx('chip');
                 document.getElementById('duelStartBtn').innerHTML = `<i class="ph-fill ph-pause text-xl"></i><span>PAUSE</span>`;
+                updateDuelTimerUI();
                 duelTimerInterval = setInterval(() => {
-                    duelTimeLeft--;
+                    duelElapsedSeconds++;
                     updateDuelTimerUI();
-                    if (duelTimeLeft <= 5 && duelTimeLeft > 0) playSfx('tick');
-                    if (duelTimeLeft <= 0) {
-                        pauseDuelTimer();
-                        playSfx('buzzer');
-                        showToast(`⏰ Fin du round Roleplay ! Place au vote de l'équipe !`, 'pink');
+                    // Discret bip de repère à exactement 2:00 et 3:00 sans interrompre l'échange
+                    if (duelElapsedSeconds === 120 || duelElapsedSeconds === 180) {
+                        playSfx('tick');
                     }
                 }, 1000);
             }
@@ -2595,41 +2913,77 @@
                 clearInterval(duelTimerInterval);
                 duelTimerInterval = null;
             }
-            document.getElementById('duelStartBtn').innerHTML = `<i class="ph-fill ph-play text-xl"></i><span>DÉMARRER</span>`;
-        }
-
-        function resetDuelTimer() {
-            pauseDuelTimer();
-            duelTimeLeft = duelDurationTotal;
+            const label = duelElapsedSeconds > 0 ? 'REPRENDRE' : 'DÉMARRER';
+            document.getElementById('duelStartBtn').innerHTML = `<i class="ph-fill ph-play text-xl"></i><span>${label}</span>`;
             updateDuelTimerUI();
         }
 
-        function awardRoleplayChips(type) {
-            const pA = players.find(p => p.id === duelPlayerAId);
-            const pB = players.find(p => p.id === duelPlayerBId);
+        function resetDuelTimer() {
+            if (duelElapsedSeconds > 0) {
+                duelLastRecordedSeconds = duelElapsedSeconds;
+                const lastLbl = document.getElementById('duelLastTimeLabel');
+                if (lastLbl) {
+                    lastLbl.textContent = `Dernier passage : ${formatElapsedMMSS(duelLastRecordedSeconds)}`;
+                }
+            }
+            if (duelTimerInterval) {
+                clearInterval(duelTimerInterval);
+                duelTimerInterval = null;
+            }
+            duelElapsedSeconds = 0;
+            document.getElementById('duelStartBtn').innerHTML = `<i class="ph-fill ph-play text-xl"></i><span>DÉMARRER</span>`;
+            updateDuelTimerUI();
+            playSfx('tick');
+        }
 
-            if (type === 'sales_win' && pA) {
-                adjustChips(pA.id, 150, true);
+        function awardRoleplayChips(type) {
+            if (duelTimerInterval) {
+                pauseDuelTimer();
+            }
+
+            if (type === 'sales_win') {
+                const sales = players.find(p => p.id === duelPlayerAId);
+                if (!sales) {
+                    showToast(`⚠️ Sélectionnez d'abord un joueur Sales Leeto.`, 'pink');
+                    return;
+                }
+                adjustChips(sales.id, 150, true);
+                if (!playedPlayerIds.includes(sales.id)) playedPlayerIds.push(sales.id);
+                renderAllPlayerUI();
                 playSfx('jackpot');
-                launchConfetti(65);
-                showToast(`🏆 <strong>${escapeHtml(pA.name)}</strong> remporte <strong>+150 🪙</strong> (Victoire Roleplay) !`, 'leeto');
-            } else if (type === 'sales_bonus' && pA) {
-                adjustChips(pA.id, 200, true);
+                launchConfetti(60);
+                showToast(`🏆 <strong>${escapeHtml(sales.name)}</strong> remporte <strong>+150 🪙</strong> pour sa prestation Sales !`, 'leeto');
+            } else if (type === 'sales_bonus') {
+                const sales = players.find(p => p.id === duelPlayerAId);
+                if (!sales) {
+                    showToast(`⚠️ Sélectionnez d'abord un joueur Sales Leeto.`, 'pink');
+                    return;
+                }
+                adjustChips(sales.id, 200, true);
+                if (!playedPlayerIds.includes(sales.id)) playedPlayerIds.push(sales.id);
+                renderAllPlayerUI();
                 playSfx('jackpot');
                 launchConfetti(90);
-                showToast(`🎰 Défi Bonus validé : <strong>+200 🪙</strong> pour <strong>${escapeHtml(pA.name)}</strong> !`, 'gold');
-            } else if (type === 'prospect_sparring' && pB) {
-                adjustChips(pB.id, 100, true);
+                showToast(`🎰 DÉFI BONUS VALIDÉ ! <strong>${escapeHtml(sales.name)}</strong> empoche <strong>+200 🪙</strong> !`, 'gold');
+            } else if (type === 'prospect_sparring') {
+                const prospect = players.find(p => p.id === duelPlayerBId);
+                if (!prospect) {
+                    showToast(`⚠️ Sélectionnez d'abord un joueur Prospect CSE.`, 'pink');
+                    return;
+                }
+                adjustChips(prospect.id, 100, true);
+                if (!playedPlayerIds.includes(prospect.id)) playedPlayerIds.push(prospect.id);
+                renderAllPlayerUI();
                 playSfx('chip');
                 launchConfetti(45);
-                showToast(`🎭 Meilleur Sparring-Partner : <strong>+100 🪙</strong> pour <strong>${escapeHtml(pB.name)}</strong> !`, 'pink');
+                showToast(`🎭 Top Sparring-Partner ! <strong>${escapeHtml(prospect.name)}</strong> gagne <strong>+100 🪙</strong> !`, 'pink');
             }
         }
 
         /* =====================================================================
            7. JEU 2 : BATTLECARDS BLACKJACK (10 OBJECTIONS CONCURRENTS)
            ===================================================================== */
-        const BATTLECARDS = [
+        const DEFAULT_BATTLECARDS = [
             {
                 key: "HelloCSE",
                 category: "1. Concurrent • HelloCSE",
@@ -2651,11 +3005,11 @@
             {
                 key: "Swile",
                 category: "3. Concurrent • Comitéo / Swile",
-                profile: "DRH & Élu CSE • 340 salariés",
-                quote: "« Nos salariés ont déjà la carte Swile pour les titres-restaurant, autant tout centraliser chez Comitéo / Swile. »",
+                profile: "Secrétaire CSE • 340 salariés",
+                quote: "« La RH a déjà équipé les salariés de la carte Swile pour les titres-restaurant et nous suggère de prendre Comitéo / Swile aussi pour le CSE. »",
                 trap: "Attaquer la carte titres-restaurant Swile qui fonctionne bien côté RH.",
-                attack: "Rappeler la frontière juridique : les titres-resto relèvent de l'employeur, tandis que le CSE est une personne morale indépendante ! Le bureau CSE a besoin de ses propres comptes AEP/ASC séparés, d'une vraie compta CSE dédiée, de la modération de factures incluse et d'un accompagnement expert CSE réactif (sans s'enfermer dans un contrat groupé RH).",
-                killer: "« Le bureau du CSE souhaite-t-il dépendre de l'outil RH de la direction, ou disposer de sa propre infrastructure financière AEP/ASC indépendante et conforme URSSAF ? »"
+                attack: "Rappeler l'indépendance juridique du CSE : les titres-resto relèvent de l'employeur, tandis que le CSE est une personne morale autonome ! Le bureau CSE a besoin de ses propres comptes AEP/ASC séparés à IBAN dédiés, d'une vraie compta CSE dédiée, de la modération de factures incluse et d'un accompagnement expert CSE réactif sans dépendre du contrat RH.",
+                killer: "« Le bureau du CSE souhaite-t-il dépendre du prestataire RH de la direction, ou disposer de sa propre infrastructure financière AEP/ASC indépendante et conforme URSSAF ? »"
             },
             {
                 key: "Glady",
@@ -2670,10 +3024,10 @@
                 key: "WiiSmile",
                 category: "5. PME < 50 salariés • WiiSmile",
                 profile: "DRH / Dirigeant PME • 38 salariés sans CSE",
-                quote: "« On est 38 salariés sans CSE ni budget de fonctionnement, on regarde WiiSmile car Leeto nous semble surdimensionné pour nous. »",
-                trap: "Présenter le plan comptable AEP/ASC réservé aux CSE de +50 salariés.",
-                attack: "Démontrer l'agilité de l'offre PME / employeur Leeto : déploiement en quelques jours sans lourdeur comptable, distribution de cartes cadeaux exonérées URSSAF (200 € par événement en 2026, 204 € dès 2027), cagnottes bien-être/culture avec modération des factures par Leeto et accès immédiat aux +500 000 offres géolocalisées, sans forfait mensuel disproportionné par salarié.",
-                killer: "« Préférez-vous payer un abonnement mensuel élevé par salarié même quand ils n'utilisent pas la plateforme, ou piloter au centime près le budget avantages réellement distribué à vos 38 collaborateurs ? »"
+                quote: "« On est 38 salariés sans CSE, on regarde WiiSmile car Leeto nous semble pensé uniquement pour les grands CSE. »",
+                trap: "Parler de budget de fonctionnement AEP ou de comptabilité CSE à une PME de moins de 50 salariés sans CSE !",
+                attack: "Démontrer l'agilité de l'offre PME employeur Leeto : déploiement rapide sans aucune lourdeur comptable CSE, distribution de cartes cadeaux exonérées URSSAF (200 € par événement en 2026, 204 € dès 2027), cagnottes bien-être/culture avec modération des factures par Leeto et accès aux +500 000 offres géolocalisées, sans forfait mensuel disproportionné par salarié.",
+                killer: "« Préférez-vous payer un forfait mensuel élevé par salarié même quand ils n'utilisent pas la plateforme, ou piloter au centime près l'enveloppe avantages réellement distribuée à vos 38 collaborateurs ? »"
             },
             {
                 key: "Banque",
@@ -2712,354 +3066,399 @@
                 killer: "« Si nous reprenons vos soldes comptables actuels en 45 minutes avec notre équipe d'onboarding, préférez-vous vivre le rush de Noël prochain de manière automatisée ou refaire une saison complète à la main ? »"
             },
             {
-                key: "Ekipea",
-                category: "10. Concurrent • Ekipea / Expert-Comptable",
-                profile: "Trésorier & DAF • 310 salariés",
-                quote: "« On a déjà Ekipea (ou notre expert-comptable) qui valide notre bilan CSE annuel, on ne veut pas faire doublon. »",
-                trap: "Opposer frontalement Leeto à l'expert-comptable du CSE (qui est souvent un allié prescripteur !).",
-                attack: "Positionner Leeto comme le meilleur allié quotidien du trésorier ET de l'expert-comptable : l'expert-comptable révise en fin d'année, mais ne collecte ni ne modère les 600 factures de sport/culture des salariés au fil de l'eau ! Leeto sépare les flux bancaires AEP/ASC à la source, modère les factures salariés, offre +500 000 offres billetterie et exporte un grand-livre impeccable en 1 clic pour l'expert-comptable.",
-                killer: "« Votre expert-comptable adore-t-il courir après les justificatifs manquants en fin d'année, ou préférerait-il récupérer un export comptable déjà lettré avec 100 % des factures modérées et archivées ? »"
+                key: "ExpertComptable",
+                category: "10. Statu Quo • Expert-Comptable du CSE",
+                profile: "Trésorier CSE • 310 salariés",
+                quote: "« On a déjà un expert-comptable qui vérifie et valide notre bilan CSE une fois par an, on ne veut pas payer en double. »",
+                trap: "Opposer frontalement Leeto à l'expert-comptable du CSE (qui est au contraire un allié prescripteur !).",
+                attack: "Positionner Leeto comme le meilleur allié quotidien du trésorier ET de son expert-comptable : l'expert-comptable révise les comptes en fin d'année, mais il ne collecte ni ne modère les 600 factures de sport/culture des salariés au fil de l'eau ! Leeto sépare les flux AEP/ASC à la source, modère les factures salariés, offre +500 000 offres billetterie et génère un export comptable propre en 1 clic pour l'expert-comptable.",
+                killer: "« Votre expert-comptable adore-t-il courir après les justificatifs manquants en fin d'année, ou préférerait-il recevoir un grand-livre déjà lettré avec 100 % des factures salariés modérées et archivées ? »"
             }
         ];
 
+        let BATTLECARDS = JSON.parse(JSON.stringify(DEFAULT_BATTLECARDS));
         let bjFilteredList = [...BATTLECARDS];
         let bjIndex = 0;
         let bjIsFlipped = false;
         let bjTimeLeft = 45;
         let bjTimerInterval = null;
 
+        function rebuildBlackjackFilterSelect() {
+            const sel = document.getElementById('bjFilterSelect');
+            if (!sel) return;
+            const seenKeys = new Set();
+            let html = `<option value="ALL">Sabot complet (${BATTLECARDS.length} cartes)</option>`;
+            BATTLECARDS.forEach(c => {
+                if (!seenKeys.has(c.key)) {
+                    seenKeys.add(c.key);
+                    html += `<option value="${escapeHtml(c.key)}">${escapeHtml(c.category)}</option>`;
+                }
+            });
+            sel.innerHTML = html;
+        }
+
         function filterBlackjackDeck(filterKey) {
-            if (filterKey === 'ALL') {
+            if (!filterKey || filterKey === 'ALL') {
                 bjFilteredList = [...BATTLECARDS];
             } else {
                 bjFilteredList = BATTLECARDS.filter(c => c.key === filterKey);
+                if (bjFilteredList.length === 0) bjFilteredList = [...BATTLECARDS];
             }
             bjIndex = 0;
-            playSfx('flip');
             renderBlackjackCard();
+            playSfx('flip');
         }
 
         function renderBlackjackCard() {
+            if (!bjFilteredList || bjFilteredList.length === 0) return;
+            if (bjIndex >= bjFilteredList.length) bjIndex = 0;
             const card = bjFilteredList[bjIndex];
-            if (!card) return;
 
             bjIsFlipped = false;
-            document.getElementById('bjFlipInner').classList.remove('flipped');
+            const flipInner = document.getElementById('bjFlipInner');
+            if (flipInner) flipInner.classList.remove('flipped');
 
             document.getElementById('bjDeckCounter').textContent = `Carte ${bjIndex + 1} / ${bjFilteredList.length}`;
             document.getElementById('bjCardCategory').textContent = card.category;
-            document.getElementById('bjProspectProfile').textContent = card.profile;
             document.getElementById('bjObjectionQuote').textContent = card.quote;
-
+            document.getElementById('bjProspectProfile').textContent = card.profile;
             document.getElementById('bjTrap').textContent = card.trap;
             document.getElementById('bjAttack').textContent = card.attack;
             document.getElementById('bjKillerQuestion').textContent = card.killer;
 
-            resetBjTimer();
-        }
-
-        function nextBlackjackCard() {
-            playSfx('flip');
-            bjIndex = (bjIndex + 1) % bjFilteredList.length;
-            renderBlackjackCard();
-        }
-
-        function prevBlackjackCard() {
-            playSfx('flip');
-            bjIndex = (bjIndex - 1 + bjFilteredList.length) % bjFilteredList.length;
-            renderBlackjackCard();
-        }
-
-        function drawRandomBlackjackCard() {
-            document.getElementById('bjFilterSelect').value = 'ALL';
-            bjFilteredList = [...BATTLECARDS];
-            let next = Math.floor(Math.random() * bjFilteredList.length);
-            if (bjFilteredList.length > 1 && next === bjIndex) {
-                next = (next + 1) % bjFilteredList.length;
-            }
-            bjIndex = next;
-            playSfx('flip');
-            renderBlackjackCard();
+            resetBjTimer(true);
         }
 
         function flipBattlecard() {
             bjIsFlipped = !bjIsFlipped;
+            const flipInner = document.getElementById('bjFlipInner');
+            if (flipInner) {
+                flipInner.classList.toggle('flipped', bjIsFlipped);
+            }
             playSfx('flip');
-            document.getElementById('bjFlipInner').classList.toggle('flipped', bjIsFlipped);
-            if (bjIsFlipped) pauseBjTimer();
+        }
+
+        function prevBlackjackCard() {
+            if (bjFilteredList.length === 0) return;
+            bjIndex = (bjIndex - 1 + bjFilteredList.length) % bjFilteredList.length;
+            renderBlackjackCard();
+            playSfx('tick');
+        }
+
+        function nextBlackjackCard() {
+            if (bjFilteredList.length === 0) return;
+            bjIndex = (bjIndex + 1) % bjFilteredList.length;
+            renderBlackjackCard();
+            playSfx('tick');
+        }
+
+        function drawRandomBlackjackCard() {
+            if (bjFilteredList.length === 0) return;
+            if (bjFilteredList.length > 1) {
+                let next = bjIndex;
+                while (next === bjIndex) {
+                    next = Math.floor(Math.random() * bjFilteredList.length);
+                }
+                bjIndex = next;
+            }
+            renderBlackjackCard();
+            playSfx('chip');
+        }
+
+        function updateBjTimerUI() {
+            const txt = document.getElementById('bjTimerText');
+            if (!txt) return;
+            const s = String(Math.max(0, bjTimeLeft)).padStart(2, '0');
+            txt.textContent = `00:${s}`;
+            if (bjTimeLeft <= 10) {
+                txt.className = 'font-mono font-black text-xl text-neonPink';
+            } else if (bjTimeLeft <= 20) {
+                txt.className = 'font-mono font-black text-xl text-gold';
+            } else {
+                txt.className = 'font-mono font-black text-xl text-leeto';
+            }
         }
 
         function toggleBjTimer() {
+            const btn = document.getElementById('bjTimerBtn');
             if (bjTimerInterval) {
-                pauseBjTimer();
+                clearInterval(bjTimerInterval);
+                bjTimerInterval = null;
+                if (btn) btn.textContent = 'REPRENDRE';
+                playSfx('tick');
             } else {
                 if (bjTimeLeft <= 0) bjTimeLeft = 45;
+                if (btn) btn.textContent = 'PAUSE';
                 playSfx('chip');
-                document.getElementById('bjTimerBtn').textContent = 'PAUSE';
                 bjTimerInterval = setInterval(() => {
                     bjTimeLeft--;
-                    document.getElementById('bjTimerText').textContent = `00:${String(bjTimeLeft).padStart(2, '0')}`;
+                    updateBjTimerUI();
                     if (bjTimeLeft <= 5 && bjTimeLeft > 0) playSfx('tick');
                     if (bjTimeLeft <= 0) {
-                        pauseBjTimer();
+                        clearInterval(bjTimerInterval);
+                        bjTimerInterval = null;
+                        if (btn) btn.textContent = '45s GO';
                         playSfx('buzzer');
-                        showToast(`⏰ 45 secondes écoulées ! Retournez la carte du Croupier.`, 'pink');
+                        showToast(`⏱️ 45 secondes écoulées ! Retournez la carte du Croupier.`, 'gold');
                     }
                 }, 1000);
             }
         }
 
-        function pauseBjTimer() {
+        function resetBjTimer(silent = false) {
             if (bjTimerInterval) {
                 clearInterval(bjTimerInterval);
                 bjTimerInterval = null;
             }
-            document.getElementById('bjTimerBtn').textContent = '45s GO';
-        }
-
-        function resetBjTimer() {
-            pauseBjTimer();
             bjTimeLeft = 45;
-            document.getElementById('bjTimerText').textContent = '00:45';
+            const btn = document.getElementById('bjTimerBtn');
+            if (btn) btn.textContent = '45s GO';
+            updateBjTimerUI();
+            if (!silent) playSfx('tick');
         }
 
         function verdictBlackjack(delta, label) {
-            const p = players.find(pl => pl.id === activeSpotlightId);
-            if (!p) {
-                showToast(`⚠️ Sélectionnez d'abord un joueur à la table !`, 'pink');
+            const active = players.find(p => p.id === activeSpotlightId);
+            if (!active) {
+                showToast(`⚠️ Choisissez d'abord un joueur à la table pour créditer les jetons !`, 'pink');
                 return;
             }
-            adjustChips(p.id, delta, true);
+            if (bjTimerInterval) {
+                clearInterval(bjTimerInterval);
+                bjTimerInterval = null;
+                const btn = document.getElementById('bjTimerBtn');
+                if (btn) btn.textContent = '45s GO';
+            }
+            adjustChips(active.id, delta, true);
             if (delta >= 150) {
                 playSfx('jackpot');
                 launchConfetti(70);
+                showToast(`${label} <strong>${escapeHtml(active.name)}</strong> remporte <strong>+${delta} 🪙</strong> !`, 'gold');
             } else if (delta > 0) {
                 playSfx('chip');
+                showToast(`${label} <strong>${escapeHtml(active.name)}</strong> gagne <strong>+${delta} 🪙</strong> !`, 'leeto');
             } else {
                 playSfx('buzzer');
+                showToast(`${label} <strong>${escapeHtml(active.name)}</strong> perd <strong>${delta} 🪙</strong>.`, 'pink');
             }
-            const sign = delta > 0 ? `+${delta}` : `${delta}`;
-            showToast(`${label} : <strong>${sign} 🪙</strong> pour <strong>${escapeHtml(p.name)}</strong> !`, delta > 0 ? 'leeto' : 'pink');
         }
 
         /* =====================================================================
            8. JEU 3 : QUI VEUT GAGNER DES JETONS URSSAF ? (12 QCM 2026 / 2027)
            ===================================================================== */
-        const QUIZ_QUESTIONS = [
+        const DEFAULT_QUIZ_QUESTIONS = [
             {
                 topic: "1. Plafond URSSAF 2026 & Passage 2027",
                 question: "Quel est le plafond global annuel d'exonération URSSAF des bons d'achat par salarié en 2026 (5 % du PMSS à 4 000 €), et à combien passe-t-il au 1er janvier 2027 (5 % du PMSS à 4 075 €) ?",
                 options: [
-                    "193 € en 2026 puis 196 € au 1er janvier 2027",
-                    "200 € en 2026 puis passage à 204 € au 1er janvier 2027",
-                    "200 € gelés jusqu'en 2028",
-                    "250 € par événement quel que soit le PMSS"
+                    "193 € en 2026 puis 196 € en 2027",
+                    "200 € en 2026 puis 204 € en 2027",
+                    "210 € en 2026 puis 220 € en 2027",
+                    "250 € fixe sans lien avec le PMSS"
                 ],
                 correct: 1,
-                explanation: "En 2026, 5 % du PMSS (4 000 €) donne un seuil d'exonération de 200 €. Au 1er janvier 2027, avec un PMSS revalorisé à 4 075 €, le plafond grimpe à 204 € (5 % = 203,75 € arrondi à l'euro supérieur).",
-                salesAngle: "Montrer en appel de découverte qu'on maîtrise à l'euro près le passage de 200 € (2026) à 204 € (2027) installe immédiatement le Sales Leeto comme un conseiller expert face aux élus CSE !"
+                explanation: "Le seuil d'exonération correspond à 5 % du Plafond Mensuel de la Sécurité Sociale (arrondi à l'euro le plus proche) : 5 % de 4 000 € = 200 € en 2026, et 5 % de 4 075 € = 203,75 € arrondi à 204 € dès le 1er janvier 2027.",
+                salesAngle: "Citer spontanément le passage de 200 € (2026) à 204 € (2027) assoit immédiatement votre posture d'expert conseil CSE/RH face aux concurrents généralistes !"
             },
             {
-                topic: "2. Effet de seuil vs Franchise",
-                question: "Un CSE distribue un bon d'achat unique de Noël de 220 € en 2026 à un salarié sans enfant (plafond = 200 €). Comment l'URSSAF redresse-t-elle ce dépassement ?",
+                topic: "2. L'Effet de Seuil URSSAF",
+                question: "Un CSE distribue une carte cadeau unique de 220 € en 2026 (hors événements spécifiques) alors que le seuil est de 200 €. Sur quel montant l'URSSAF redresse-t-elle en cas de contrôle ?",
                 options: [
-                    "Seuls les 20 € de dépassement sont soumis à cotisations sociales",
-                    "La totalité des 220 € est soumise à cotisations sociales dès le 1er euro (effet de seuil) !",
-                    "Aucune cotisation tant que cela reste sous 300 €",
-                    "Seule une amende forfaitaire de 15 € s'applique"
-                ],
-                correct: 1,
-                explanation: "Ce n'est pas une franchise mais un effet de seuil couperet ! Dès lors que le plafond de 200 € (en 2026) est franchi sans respecter un cumul d'événements distincts, l'intégralité des 220 € est réintégrée dans l'assiette des cotisations dès le 1er euro.",
-                salesAngle: "Sur Excel ou avec des chèques papier distribués à la volée, un dépassement de 10 € coûte une fortune en redressement. Leeto sécurise le paramétrage des dotations par événement !"
-            },
-            {
-                topic: "3. Fin de tolérance sur le critère d'ancienneté",
-                question: "Quelle est la date limite définitive de la tolérance URSSAF concernant les conditions d'ancienneté (ex: 6 mois de présence) pour bénéficier des avantages CSE ?",
-                options: [
-                    "Fin de tolérance au 31 décembre 2026 : interdiction totale dès le 1er janvier 2027 sous peine de redressement !",
-                    "Tolérance prolongée jusqu'au 31 décembre 2028",
-                    "6 mois d'ancienneté restent toujours légaux pour les cartes cadeaux Noël",
-                    "Interdit uniquement pour les salariés cadres"
-                ],
-                correct: 0,
-                explanation: "Suite à la jurisprudence de la Cour de cassation, la tolérance URSSAF s'éteint définitivement le 31 décembre 2026. À compter du 1er janvier 2027, exiger la moindre ancienneté (même 3 mois) expose le CSE à un redressement sur l'ensemble de l'avantage !",
-                salesAngle: "C'est LE déclencheur d'urgence commercial du moment : tous les CSE doivent revoir leurs règles d'attribution et leur outil de gestion ASC pour être 100 % carrés dès le 01/01/2027."
-            },
-            {
-                topic: "4. Cumul Noël Salarié + Enfants",
-                question: "À Noël 2026, quel montant total exonéré de cotisations un CSE peut-il attribuer en bons d'achat à un salarié ayant 2 enfants de moins de 16 ans révolus (et combien en 2027) ?",
-                options: [
-                    "200 € maximum au total pour toute la famille",
-                    "400 € (uniquement 2 x 200 € pour les enfants)",
-                    "600 € exonérés en 2026 (200 € salarié + 2 × 200 € enfants) — et 612 € en 2027 !",
-                    "1 000 € sans justificatif d'âge"
+                    "Uniquement sur les 20 € qui dépassent le plafond",
+                    "Sur 50 % de la carte cadeau, soit 110 €",
+                    "Dès le 1er euro sur la totalité de la dotation (les 220 € !)",
+                    "Aucun redressement si c'est voté en PV de réunion CSE"
                 ],
                 correct: 2,
-                explanation: "Noël ouvre droit à deux événements URSSAF cumulables : le Noël des salariés (200 € en 2026 / 204 € en 2027) ET le Noël des enfants jusqu'à 16 ans révolus dans l'année civile (200 € par enfant en 2026 / 204 € en 2027), soit 600 € exonérés en 2026 et 612 € en 2027 !",
-                salesAngle: "Sur Leeto, le CSE distingue proprement la dotation « Noël Salarié » et les dotations « Noël Enfant » avec justificatifs rattachés : pouvoir d'achat maximal et zéro risque URSSAF."
+                explanation: "Attention à l'effet couperet des bons d'achat : contrairement à certaines indemnités, si le seuil de 5 % du PMSS est dépassé sans respecter les 3 conditions d'un événement URSSAF, la totalité du bon est réintégrée dans l'assiette des cotisations dès le 1er euro !",
+                salesAngle: "Avec Leeto, les élus suivent clairement les dotations par événement et par salarié au lieu de naviguer à vue sur un fichier Excel à haut risque."
             },
             {
-                topic: "5. Transfert d'excédent AEP vers ASC",
-                question: "En fin d'exercice comptable, quelle proportion maximale de son excédent annuel de budget de fonctionnement (AEP) un CSE peut-il transférer vers le budget ASC ?",
+                topic: "3. Échéance Choc : Fin de l'Ancienneté (31/12/2026)",
+                question: "Que se passe-t-il après le 31 décembre 2026 concernant la condition d'ancienneté (ex: « 6 mois de présence requis ») pour bénéficier des cartes cadeaux ou activités du CSE ?",
+                options: [
+                    "Elle reste autorisée jusqu'à 12 mois d'ancienneté",
+                    "La tolérance URSSAF prend fin : toute condition d'ancienneté devient strictement interdite dès le 01/01/2027",
+                    "Elle reste valable uniquement pour les chèques Noël",
+                    "Seules les entreprises de plus de 500 salariés sont concernées"
+                ],
+                correct: 1,
+                explanation: "Suite à l'arrêt de la Cour de cassation (avril 2024), l'URSSAF avait accordé un délai de mise en conformité jusqu'au 31/12/2026. Au 1er janvier 2027, tout critère d'ancienneté dans l'attribution des ASC entraîne un risque direct de redressement !",
+                salesAngle: "C'est votre meilleur levier d'urgence commerciale : proposer aux CSE et DRH de remettre à plat leurs règles d'attribution sur Leeto pour être 100 % conformes en 2027."
+            },
+            {
+                topic: "4. Cumul Noël Salarié + Noël Enfants",
+                question: "À Noël 2026 (plafond 200 €), un salarié a deux enfants de 8 ans et 15 ans. Quel montant maximal de cartes cadeaux Noël le CSE peut-il lui verser en exonération totale ?",
+                options: [
+                    "200 € au total pour tout le foyer",
+                    "400 € (200 € salarié + 200 € pour l'ensemble des enfants)",
+                    "600 € (200 € pour le salarié + 200 € par enfant jusqu'à 16 ans révolus)",
+                    "300 € maximum par foyer fiscal"
+                ],
+                correct: 2,
+                explanation: "L'événement Noël s'apprécie par bénéficiaire : 1 plafond pour le salarié (200 € en 2026 / 204 € en 2027) + 1 plafond complet PAR enfant jusqu'à ses 16 ans révolus dans l'année civile !",
+                salesAngle: "Sur Leeto, la collecte des ayants droit enfants permet au CSE ou à la PME de maximiser le pouvoir d'achat exonéré sans erreur de calcul."
+            },
+            {
+                topic: "5. Séparation des Budgets AEP & ASC",
+                question: "Dans une entreprise de 50 à 1 999 salariés, quel est le taux légal minimal du budget de fonctionnement (AEP) et peut-on payer des cartes cadeaux salariés avec ce compte ?",
+                options: [
+                    "0,20 % de la masse salariale brute, et NON : la séparation AEP / ASC est stricte",
+                    "0,20 % de la masse salariale brute, et OUI sans aucune limite",
+                    "1,00 % de la masse salariale brute, librement utilisable",
+                    "0,22 % et utilisable pour Noël uniquement"
+                ],
+                correct: 0,
+                explanation: "Le budget AEP (0,20 % de 50 à 1 999 salariés ; 0,22 % à partir de 2 000 salariés) est exclusivement dédié au fonctionnement et aux attributions économiques du CSE. Payer des avantages salariés directement depuis l'AEP constitue un abus/confusion de budgets.",
+                salesAngle: "Leeto équipe nativement le CSE de 2 comptes distincts (AEP et ASC) avec 2 IBAN dédiés et des cartes rattachées au bon budget : impossible de mélanger les flux !"
+            },
+            {
+                topic: "6. Transfert de l'Excédent AEP vers ASC",
+                question: "En fin d'exercice comptable, quelle part maximale de l'excédent annuel du budget de fonctionnement (AEP) le CSE a-t-il le droit de transférer vers le budget ASC ?",
                 options: [
                     "100 % de l'excédent sur simple décision du trésorier",
-                    "Plafonné strictement à 10 % de l'excédent annuel du budget AEP",
-                    "Jusqu'à 50 % de l'excédent annuel",
-                    "Aucun transfert n'est jamais autorisé par la loi"
-                ],
-                correct: 1,
-                explanation: "L'article L.2315-61 du Code du travail limite le transfert de l'excédent annuel du budget de fonctionnement (AEP) vers les activités sociales et culturelles (ASC) à 10 % maximum de cet excédent annuel, voté par délibération du CSE.",
-                salesAngle: "La comptabilité automatisée Leeto permet au trésorier de connaître son excédent AEP exact en temps réel et de tracer proprement ce transfert légal de 10 %."
-            },
-            {
-                topic: "6. Budget légal de fonctionnement AEP",
-                question: "Quel est le montant minimum légal de la subvention de fonctionnement (AEP) versée par l'employeur dans une entreprise de 50 à 1 999 salariés ?",
-                options: [
-                    "0,20 % de la masse salariale brute (et 0,22 % à partir de 2 000 salariés)",
-                    "1,00 % de la masse salariale brute dès 50 salariés",
-                    "0,50 % du chiffre d'affaires hors taxes",
-                    "Forfait fixe de 150 € par salarié"
-                ],
-                correct: 0,
-                explanation: "Dès 50 salariés (jusqu'à 1 999), l'employeur doit verser un budget AEP minimal de 0,20 % de la masse salariale brute (et 0,22 % à partir de 2 000 salariés). Rappel : l'abonnement logiciel de gestion/compta du CSE peut être financé en partie sur l'AEP !",
-                salesAngle: "Argument décisif sur le prix : les élus financent la brique gestion/comptabilité Leeto grâce à leur budget de fonctionnement AEP sans amputer les cadeaux des salariés !"
-            },
-            {
-                topic: "7. Séparation duale stricte AEP / ASC",
-                question: "Un CSE utilise la carte bancaire de son compte ASC (œuvres sociales) pour régler une formation économique des élus ou une consultation d'avocat. Est-ce autorisé ?",
-                options: [
-                    "Oui, tant que le CSE rembourse le compte plus tard",
-                    "Non, interdiction stricte : formation des élus et expertises juridiques relèvent exclusivement du budget AEP !",
-                    "Oui, si le budget AEP est épuisé",
-                    "Oui, en dessous de 1 500 € TTC"
-                ],
-                correct: 1,
-                explanation: "La dualité budgétaire AEP / ASC est absolue : une dépense de fonctionnement (formation économique élus, avocat, expert) ne peut jamais être payée par le budget ASC destiné aux salariés (et inversement).",
-                salesAngle: "Avec Leeto, le CSE dispose de 2 comptes séparés avec 2 IBAN dédiés et des cartes virtuelles/physiques rattachées au bon budget : impossible de se tromper de carte !"
-            },
-            {
-                topic: "8. Non-discrimination : Temps partiel & Apprentis",
-                question: "Un CSE peut-il proratiser le montant de la carte cadeau de Noël pour un salarié à temps partiel (ex: 50 %) ou exclure les apprentis ?",
-                options: [
-                    "Oui, au prorata des heures travaillées au contrat",
-                    "On peut exclure les apprentis mais pas les temps partiels",
-                    "Non, interdiction absolue de proratiser selon le temps partiel ou d'exclure un apprenti !",
-                    "Oui, si un vote majoritaire du CSE l'autorise"
+                    "50 % de l'excédent annuel",
+                    "10 % maximum de l'excédent annuel, voté en réunion CSE",
+                    "Aucun transfert n'est autorisé par le Code du travail"
                 ],
                 correct: 2,
-                explanation: "Principe strict de non-discrimination : tous les salariés liés par un contrat de travail (CDI, CDD, temps partiel, apprentis, alternants, stagiaires si inclus) bénéficient du même montant sans proratisation liée au temps de travail.",
-                salesAngle: "Nos équipes accompagnent les nouveaux bureaux CSE pour purger ces clauses discriminatoires fréquentes dans les vieux règlements intérieurs."
+                explanation: "Le Code du travail limite strictement le transfert de l'excédent annuel AEP vers l'ASC à 10 % de cet excédent par délibération officielle (et attention : ce transfert prive le CSE de la prise en charge par l'employeur de certains frais d'expertise pendant 3 ans).",
+                salesAngle: "La comptabilité CSE automatisée de Leeto calcule au centime près le résultat de chaque budget (AEP vs ASC) pour sécuriser la clôture annuelle."
             },
             {
-                topic: "9. Plafond CESU & Garde d'enfants 2026",
-                question: "Quel est le plafond annuel d'exonération sociale 2026 pour les aides du CSE/employeur aux services à la personne et à la garde d'enfants (CESU) ?",
+                topic: "7. Salariés à Temps Partiel & Apprentis",
+                question: "Un CSE souhaite verser 200 € de carte cadeau aux temps pleins et 100 € aux salariés à mi-temps (50 %). Que dit l'URSSAF ?",
                 options: [
-                    "1 830 € par an et par bénéficiaire",
-                    "2 591 € par an et par bénéficiaire en 2026",
-                    "200 € par an comme les bons d'achat",
-                    "1 000 € par foyer fiscal"
+                    "C'est conforme car proportionnel au temps de travail",
+                    "C'est interdit (Red Flag) : proratiser selon le temps de travail est discriminatoire et fait sauter l'exonération",
+                    "C'est autorisé uniquement pour les CDD et apprentis",
+                    "C'est autorisé si la DRH signe un accord"
                 ],
                 correct: 1,
-                explanation: "En 2026, l'aide financière au titre des services à la personne et de la garde d'enfants (CESU préfinancé, crèche, garde) est exonérée de cotisations jusqu'à 2 591 € par an et par bénéficiaire !",
-                salesAngle: "Excellent conseil à glisser aux CSE ou DRH ayant un fort budget ASC : au-delà des 200 € de cartes cadeaux, les subventions garde d'enfants/services permettent de distribuer beaucoup plus sans charges."
+                explanation: "Les salariés à temps partiel, en CDD ou apprentis disposent exactement des mêmes droits aux ASC que les temps pleins. Toute réduction au prorata du temps de travail entraîne la réintégration URSSAF.",
+                salesAngle: "Lors du paramétrage d'une campagne cadeau Leeto, vous conseillez les élus pour éviter les critères discriminatoires qui coûtent très cher en contrôle."
             },
             {
-                topic: "10. Exonération des prestations 100 % culturelles",
-                question: "Quel régime URSSAF s'applique aux biens et prestations 100 % culturels financés par le CSE (cinéma, théâtre, spectacles, musées, chèques/cartes culture) ?",
+                topic: "8. Financement de l'Abonnement Leeto sur le Budget AEP",
+                question: "Sur quel budget un CSE peut-il imputer légalement la brique Comptabilité & Gestion financière de son abonnement Leeto ?",
                 options: [
-                    "Ils sont limités à 200 € par an tous événements confondus",
-                    "Ils sont exonérés de cotisations SANS être limités par le plafond des 5 % du PMSS ni liés à un événement !",
-                    "Ils sont taxés à 20 % dès le 1er euro",
-                    "Exonérés uniquement pour les moins de 26 ans"
+                    "Uniquement sur les deniers personnels du trésorier",
+                    "Sur le budget de fonctionnement (AEP), préservant ainsi le budget ASC pour les salariés !",
+                    "Exclusivement sur le budget ASC des salariés",
+                    "C'est interdit sur les deux budgets"
                 ],
                 correct: 1,
-                explanation: "Exception majeure de l'URSSAF : les réductions tarifaires, remboursements ou cartes exclusivement culturels (spectacles, cinéma, musées, livres/supports culturels) sont exonérés sans plafond de 5 % du PMSS et toute l'année !",
-                salesAngle: "C'est l'arme fatale pour vendre la billetterie Leeto (+500 000 offres) et les subventions culturelles modérées par nos équipes quand le plafond cadeau de Noël est déjà saturé !"
+                explanation: "Les outils de gestion administrative, bancaire et comptable du CSE relèvent pleinement des attributions de fonctionnement (budget AEP), tandis que l'accès billetterie/subventions relève de l'ASC.",
+                salesAngle: "Argument décisif en closing face à un CSE qui a un excédent de fonctionnement qui dort : l'outil de gestion/compta Leeto s'autofinance via l'AEP sans amputer le pouvoir d'achat ASC des salariés !"
             },
             {
-                topic: "11. Cumul de plusieurs événements dans l'année",
-                question: "Un salarié reçoit en 2026 : 180 € pour sa naissance, 190 € pour la rentrée scolaire et 200 € à Noël (total = 570 € sur l'année). Est-ce exonéré ?",
+                topic: "9. Rentrée Scolaire : Condition URSSAF",
+                question: "Jusqu'à quel âge de l'enfant et sous quelle condition impérative le CSE peut-il verser un bon d'achat exonéré pour la Rentrée Scolaire ?",
                 options: [
-                    "Non, car le total annuel dépasse 200 €",
-                    "Oui, totalement exonéré si les 3 conditions URSSAF par événement sont réunies (salarié concerné par l'un des 11 événements, mention d'usage liée, ≤ 5 % PMSS par événement)",
-                    "Seulement exonéré à 50 %",
-                    "Uniquement si l'URSSAF donne un accord écrit préalable"
+                    "Moins de 16 ans sans aucun justificatif",
+                    "Moins de 26 ans dans l'année civile, impérativement sur présentation d'un certificat de scolarité",
+                    "Moins de 18 ans uniquement au lycée",
+                    "Sans limite d'âge tant que l'enfant vit chez le salarié"
                 ],
                 correct: 1,
-                explanation: "Lorsque le total annuel dépasse 5 % du PMSS (200 € en 2026 / 204 € en 2027), chaque bon reste 100 % exonéré s'il remplit cumulativement les 3 conditions URSSAF : 1) lié à l'un des 11 événements officiels qui concerne réellement le salarié, 2) utilisation déterminée en lien avec l'événement, 3) montant ≤ 5 % du PMSS par événement.",
-                salesAngle: "Avec Leeto, un CSE peut multiplier les temps forts toute l'année (naissance, mariage, rentrée, Noël) en collectant automatiquement le justificatif requis via l'application !"
+                explanation: "Pour la rentrée scolaire, l'enfant doit avoir moins de 26 ans dans l'année d'attribution ET le CSE doit obligatoirement conserver le justificatif de scolarité (école, lycée, université, apprentissage) en cas de contrôle URSSAF.",
+                salesAngle: "Avec Leeto, la collecte et l'archivage des justificatifs salariés sont centralisés au même endroit au lieu de courir après 150 PDF par email !"
             },
             {
-                topic: "12. Mentions obligatoires sur un bon d'achat hors seuil global",
-                question: "Lorsqu'un CSE dépasse le seuil global annuel via plusieurs événements, que doit impérativement préciser un bon d'achat multi-enseignes pour rester exonéré ?",
+                topic: "10. Subventions Sport / Culture & Modération des Factures",
+                question: "Quelle est la règle URSSAF pour rembourser l'abonnement de salle de sport ou un billet de spectacle d'un salarié (cagnotte ASC) ?",
                 options: [
-                    "Aucune restriction, le salarié peut payer son plein d'essence avec",
-                    "La nature du bien ou les rayons/enseignes liés à l'événement, avec exclusion de l'alimentation courante (hors festif de luxe) et du carburant",
-                    "Uniquement le logo du CSE imprimé en couleur",
-                    "Une durée de validité inférieure à 15 jours"
+                    "Un simple virement forfaitaire sans facture est exonéré jusqu'à 500 €",
+                    "C'est exonéré hors plafond des 5 % PMSS, à condition impérative de conserver une facture nominative acquittée",
+                    "C'est toujours soumis à cotisations sociales dès le 1er euro",
+                    "Seuls les clubs sportifs d'entreprise sont autorisés"
                 ],
                 correct: 1,
-                explanation: "Pour être conforme au-delà du seuil global annuel, le bon d'achat doit mentionner les enseignes ou rayons en rapport avec l'événement (ex: jouets/livres pour Noël enfant, fournitures/vêtements pour rentrée) et ne jamais être échangeable contre du carburant ou de l'alimentaire courant non festif.",
-                salesAngle: "Les cartes cadeaux digitales Leeto intègrent nativement le bon fléchage d'enseignes par événement URSSAF : zéro bricolage juridique pour les élus !"
+                explanation: "Contrairement aux bons d'achat plafonnés à 5 % du PMSS, le remboursement direct d'activités sportives ou culturelles n'est pas soumis à ce plafond, MAIS tout versement sans justificatif nominatif conforme est requalifié en prime chargée par l'URSSAF !",
+                salesAngle: "Différenciateur tueur Leeto : ce sont les équipes Leeto qui modèrent et vérifient la conformité des factures déposées par les salariés — zéro charge mentale pour le trésorier !"
+            },
+            {
+                topic: "11. Aide aux Services à la Personne / CESU",
+                question: "Quel plafond annuel d'aide financière CESU / Services à la personne (garde d'enfants, ménage...) peut être financé en franchise de cotisations sociales ?",
+                options: [
+                    "200 € maximum confondu avec Noël",
+                    "Jusqu'à 2 591 € par an et par salarié bénéficiaire, cumulable avec les cartes cadeaux ASC",
+                    "500 € par foyer tous les 3 ans",
+                    "Uniquement réservé aux entreprises de plus de 1 000 salariés"
+                ],
+                correct: 1,
+                explanation: "L'aide aux services à la personne / garde d'enfants bénéficie d'un plafond spécifique très généreux (2 591 € par an et par bénéficiaire), indépendant du seuil des 5 % PMSS des cartes cadeaux.",
+                salesAngle: "Montrer aux CSE et DRH comment diversifier intelligemment leur politique sociale au-delà du seul chèque Noël."
+            },
+            {
+                topic: "12. PME de moins de 50 salariés (sans CSE)",
+                question: "Une PME de 35 salariés n'a pas de CSE. Le dirigeant ou la DRH peut-il distribuer des cartes cadeaux exonérées d'URSSAF via Leeto ?",
+                options: [
+                    "Non, il faut obligatoirement élire un CSE pour exonérer des cartes cadeaux",
+                    "Oui, exactement avec les mêmes plafonds et événements URSSAF (200 € en 2026 / 204 € en 2027) qu'un CSE !",
+                    "Oui, mais plafonné à 50 € par an",
+                    "Uniquement sous forme de chèques papier"
+                ],
+                correct: 1,
+                explanation: "En l'absence de CSE (entreprise < 50 salariés ou PV de carence), l'employeur gère directement les avantages sociaux et bénéficie exactement des mêmes tolérances d'exonération URSSAF que les CSE !",
+                salesAngle: "Face à une PME < 50 salariés : 204 € de carte cadeau Leeto = 204 € nets dans la poche du salarié et 0 € de charges patronales, contre ~370 € coût employeur pour une prime équivalente sur fiche de paie !"
             }
         ];
+
+        let QUIZ_QUESTIONS = JSON.parse(JSON.stringify(DEFAULT_QUIZ_QUESTIONS));
 
         let quizOrder = [];
         let quizIndex = 0;
         let quizBetMode = 'prudent';
         let quizAnswered = false;
 
-        function getCurrentQuizStakeValue() {
-            const active = players.find(p => p.id === activeSpotlightId);
+        function getCurrentQuizStake() {
             if (quizBetMode === 'prudent') return 50;
             if (quizBetMode === 'audacieux') return 150;
-            // ALL-IN : 300, ou tapis max du joueur s'il possède entre 1 et 299 jetons
-            if (active && active.chips > 0 && active.chips < 300) return active.chips;
-            return 300;
+            const active = players.find(p => p.id === activeSpotlightId);
+            return (active && active.chips > 0 && active.chips < 300) ? active.chips : 300;
         }
 
         function updateQuizStakeLabel() {
-            const val = getCurrentQuizStakeValue();
-            const modeLabels = { prudent: 'Prudent', audacieux: 'Audacieux', allin: 'ALL-IN 🔥' };
             const lbl = document.getElementById('quizCurrentStakeLabel');
-            if (lbl) {
-                lbl.textContent = `Mise ${modeLabels[quizBetMode]} : +${val} 🪙 si juste / -${val} 🪙 si faux`;
-            }
+            if (!lbl) return;
+            const stake = getCurrentQuizStake();
+            lbl.textContent = `Mise : +${stake} 🪙 si juste / -${stake} 🪙 si faux`;
         }
 
         function selectQuizBet(mode) {
-            if (quizAnswered) return;
             quizBetMode = mode;
-            playSfx('chip');
-
             const styles = {
-                prudent: 'bg-emerald-600 text-white shadow-neon-green scale-105',
-                audacieux: 'bg-amber-500 text-velvet shadow-neon-gold scale-105',
-                allin: 'bg-neonPink text-white shadow-neon-pink scale-105'
+                prudent: { el: document.getElementById('bet-prudent'), active: 'casino-chip px-4 py-2 rounded-full bg-emerald-600 text-white font-display font-black text-xs sm:text-sm shadow-neon-green scale-105', idle: 'casino-chip px-4 py-2 rounded-full bg-panel text-slate-200 font-display font-black text-xs sm:text-sm opacity-75' },
+                audacieux: { el: document.getElementById('bet-audacieux'), active: 'casino-chip px-4 py-2 rounded-full bg-gold text-velvet font-display font-black text-xs sm:text-sm shadow-neon-gold scale-105', idle: 'casino-chip px-4 py-2 rounded-full bg-panel text-slate-200 font-display font-black text-xs sm:text-sm opacity-75' },
+                allin: { el: document.getElementById('bet-allin'), active: 'casino-chip px-4 py-2 rounded-full bg-neonPink text-white font-display font-black text-xs sm:text-sm shadow-neon-pink scale-105', idle: 'casino-chip px-4 py-2 rounded-full bg-panel text-slate-200 font-display font-black text-xs sm:text-sm opacity-75' }
             };
 
-            ['prudent', 'audacieux', 'allin'].forEach(m => {
-                const btn = document.getElementById(`bet-${m}`);
-                if (!btn) return;
-                if (m === mode) {
-                    btn.className = `casino-chip px-4 py-2 rounded-full font-display font-black text-xs sm:text-sm ${styles[m]}`;
-                } else {
-                    btn.className = 'casino-chip px-4 py-2 rounded-full bg-panel text-slate-300 font-display font-black text-xs sm:text-sm opacity-75 hover:opacity-100';
+            Object.keys(styles).forEach(k => {
+                if (styles[k].el) {
+                    styles[k].el.className = (k === mode) ? styles[k].active : styles[k].idle;
                 }
             });
+
             updateQuizStakeLabel();
+            playSfx('tick');
         }
 
         function restartQuiz() {
-            quizOrder = QUIZ_QUESTIONS.map((_, i) => i).sort(() => Math.random() - 0.5);
+            quizOrder = QUIZ_QUESTIONS.map((_, idx) => idx).sort(() => Math.random() - 0.5);
             quizIndex = 0;
             renderQuizQuestion();
         }
 
         function renderQuizQuestion() {
+            if (!QUIZ_QUESTIONS || QUIZ_QUESTIONS.length === 0) return;
+            if (quizOrder.length !== QUIZ_QUESTIONS.length) {
+                quizOrder = QUIZ_QUESTIONS.map((_, idx) => idx);
+            }
+            if (quizIndex >= quizOrder.length) quizIndex = 0;
+
             quizAnswered = false;
             const q = QUIZ_QUESTIONS[quizOrder[quizIndex]];
-            if (!q) return;
 
             document.getElementById('quizProgressBadge').textContent = `Q ${quizIndex + 1} / ${QUIZ_QUESTIONS.length}`;
             document.getElementById('quizTopicTag').textContent = q.topic;
@@ -3068,334 +3467,907 @@
             updateQuizStakeLabel();
 
             const letters = ['A', 'B', 'C', 'D'];
-            document.getElementById('quizOptionsGrid').innerHTML = q.options.map((opt, idx) => `
-                <button onclick="submitQuizAnswer(${idx})" id="quiz-opt-${idx}"
-                    class="p-4 sm:p-5 rounded-2xl bg-velvet/95 hover:bg-panel border-2 border-white/15 hover:border-gold/60 text-left flex items-start gap-3.5 transition group">
-                    <span class="w-8 h-8 rounded-xl bg-white/10 group-hover:bg-gold group-hover:text-velvet font-display font-black text-sm flex items-center justify-center shrink-0 transition">${letters[idx]}</span>
-                    <span class="font-semibold text-sm sm:text-base text-slate-100 leading-snug">${escapeHtml(opt)}</span>
+            const grid = document.getElementById('quizOptionsGrid');
+            grid.innerHTML = q.options.map((opt, idx) => `
+                <button type="button" id="quiz-opt-${idx}" onclick="answerQuizQuestion(${idx})"
+                    class="p-4 rounded-2xl bg-velvet/95 hover:bg-panel border-2 border-white/15 hover:border-gold text-left flex items-start gap-3 transition group">
+                    <span class="w-8 h-8 rounded-xl bg-gold/20 border border-gold/40 text-gold font-display font-black text-sm flex items-center justify-center shrink-0 group-hover:bg-gold group-hover:text-velvet transition">
+                        ${letters[idx] || idx + 1}
+                    </span>
+                    <span class="text-sm sm:text-base font-semibold text-slate-100 leading-snug pt-0.5">${escapeHtml(opt)}</span>
                 </button>
             `).join('');
         }
 
-        function submitQuizAnswer(choiceIdx) {
+        function answerQuizQuestion(choiceIdx) {
             if (quizAnswered) return;
             quizAnswered = true;
 
             const q = QUIZ_QUESTIONS[quizOrder[quizIndex]];
+            const stake = getCurrentQuizStake();
             const isCorrect = choiceIdx === q.correct;
-            const stakeVal = getCurrentQuizStakeValue();
-            const player = players.find(p => p.id === activeSpotlightId);
+            const active = players.find(p => p.id === activeSpotlightId);
 
             q.options.forEach((_, idx) => {
                 const btn = document.getElementById(`quiz-opt-${idx}`);
+                if (!btn) return;
                 btn.disabled = true;
                 if (idx === q.correct) {
-                    btn.className = 'p-4 sm:p-5 rounded-2xl bg-leeto/20 border-2 border-leeto text-left flex items-start gap-3.5 shadow-neon-green';
+                    btn.className = 'p-4 rounded-2xl bg-leeto/20 border-2 border-leeto text-left flex items-start gap-3 shadow-neon-green';
                 } else if (idx === choiceIdx && !isCorrect) {
-                    btn.className = 'p-4 sm:p-5 rounded-2xl bg-neonPink/20 border-2 border-neonPink text-left flex items-start gap-3.5';
+                    btn.className = 'p-4 rounded-2xl bg-neonPink/20 border-2 border-neonPink text-left flex items-start gap-3 opacity-90';
                 } else {
                     btn.classList.add('opacity-45');
                 }
             });
 
             const banner = document.getElementById('quizResultBanner');
+            const box = document.getElementById('quizExplanationBox');
+
             if (isCorrect) {
-                if (player) adjustChips(player.id, stakeVal, true);
+                if (active) adjustChips(active.id, stake, true);
                 playSfx('jackpot');
-                launchConfetti(quizBetMode === 'allin' ? 110 : 55);
-                banner.className = 'font-display font-black text-base sm:text-lg text-leeto';
-                banner.textContent = `✅ BONNE RÉPONSE ! ${player ? player.name + ' encaisse +' + stakeVal + ' 🪙 !' : '+' + stakeVal + ' 🪙'}`;
+                if (stake >= 150) launchConfetti(80);
+                banner.className = 'font-display font-black text-lg text-leeto';
+                banner.textContent = active
+                    ? `🎰 BONNE RÉPONSE ! +${stake} 🪙 pour ${active.name} !`
+                    : `🎰 BONNE RÉPONSE ! (+${stake} 🪙)`;
+                box.className = 'rounded-2xl bg-velvet/95 border-2 border-leeto p-5 space-y-3.5';
             } else {
-                if (player) adjustChips(player.id, -stakeVal, true);
+                if (active) adjustChips(active.id, -stake, true);
                 playSfx('buzzer');
-                banner.className = 'font-display font-black text-base sm:text-lg text-neonPink';
-                banner.textContent = `❌ MAUVAISE RÉPONSE ! ${player ? player.name + ' perd -' + stakeVal + ' 🪙.' : '-' + stakeVal + ' 🪙'}`;
+                banner.className = 'font-display font-black text-lg text-neonPink';
+                banner.textContent = active
+                    ? `💥 FAUX ! -${stake} 🪙 pour ${active.name}`
+                    : `💥 FAUX ! (-${stake} 🪙)`;
+                box.className = 'rounded-2xl bg-velvet/95 border-2 border-neonPink p-5 space-y-3.5';
             }
 
             document.getElementById('quizExplanationText').textContent = q.explanation;
             document.getElementById('quizSalesAngleText').textContent = q.salesAngle;
-            document.getElementById('quizExplanationBox').classList.remove('hidden');
+            box.classList.remove('hidden');
         }
 
         function nextQuizQuestion() {
+            quizIndex++;
+            if (quizIndex >= QUIZ_QUESTIONS.length) {
+                restartQuiz();
+                showToast(`🔄 Nouveau tour de sabot URSSAF mélangé !`, 'gold');
+            } else {
+                renderQuizQuestion();
+            }
             playSfx('flip');
-            quizIndex = (quizIndex + 1) % QUIZ_QUESTIONS.length;
-            renderQuizQuestion();
         }
 
         /* =====================================================================
            9. JEU 4 : AUDIT FLASH 60S (14 CAS PRATIQUES + COMBO + CLAVIER)
            ===================================================================== */
-        const AUDIT_CASES = [
+        const DEFAULT_AUDIT_CASES = [
             {
                 situation: "« En janvier 2027, le règlement du CSE exige encore 6 mois d'ancienneté pour toucher la carte cadeau de Noël. »",
                 isCompliant: false,
-                pitch: "🚨 RED FLAG URSSAF ! La tolérance URSSAF sur l'ancienneté prend fin définitivement le 31/12/2026. Dès le 01/01/2027, tout critère d'ancienneté entraîne un redressement ! Argument Leeto : audit et paramétrage conforme des bénéficiaires."
+                pitch: "🚨 RED FLAG URSSAF ! La tolérance URSSAF expire le 31/12/2026 : dès le 1er janvier 2027, tout critère d'ancienneté pour les ASC fait sauter l'exonération. Angle Leeto : remettre à plat les règles d'attribution dès maintenant."
             },
             {
-                situation: "« Le trésorier règle une facture d'avocat du CSE avec la carte bancaire du compte ASC parce qu'il restait du solde dessus. »",
+                situation: "« À Noël 2026, le CSE offre une carte cadeau de 200 € à une salariée + 200 € pour son fils de 12 ans + 200 € pour sa fille de 15 ans (soit 600 € au total). »",
+                isCompliant: true,
+                pitch: "✅ CONFORME ! Pour Noël, le plafond de 5 % du PMSS (200 € en 2026, 204 € en 2027) se cumule pour le salarié ET pour chaque enfant jusqu'à ses 16 ans révolus dans l'année civile."
+            },
+            {
+                situation: "« Pour simplifier sa gestion, le trésorier CSE garde un seul compte bancaire courant sur lequel arrivent à la fois la subvention 0,20 % (AEP) et le budget ASC. »",
                 isCompliant: false,
-                pitch: "🚨 RED FLAG LÉGAL ! Confusion des budgets AEP / ASC interdite. Argument Leeto : 2 comptes pro séparés avec 2 IBAN dédiés et cartes virtuelles affectées à chaque budget."
+                pitch: "🚨 RED FLAG ! Mélanger fonctionnement (AEP) et activités sociales (ASC) expose les élus à un risque comptable et juridique. Chez Leeto : 2 comptes distincts avec 2 IBAN dédiés inclus d'office !"
             },
             {
-                situation: "« À Noël 2026, le CSE offre 200 € de carte cadeau à une salariée + 200 € pour chacun de ses 2 enfants âgés de 6 et 11 ans (600 € au total). »",
-                isCompliant: true,
-                pitch: "✅ 100 % CONFORME ! Cumul légal Noël salarié (200 € en 2026 / 204 € en 2027) + Noël enfants ≤ 16 ans révolus (2 × 200 €). Sur Leeto, les dotations salarié et enfants sont proprement séparées."
-            },
-            {
-                situation: "« Pour éviter les frais de chèques, le CSE fait un virement bancaire de 180 € directement sur le RIB personnel de chaque salarié à Noël sans facture. »",
+                situation: "« Les salariés à mi-temps (50 %) reçoivent 100 € de carte cadeau Noël tandis que les temps pleins reçoivent 200 €. »",
                 isCompliant: false,
-                pitch: "🚨 RED FLAG URSSAF ! Un virement d'argent libre sans justificatif est requalifié en salaire et soumis à cotisations dès le 1er euro ! Argument Leeto : cartes cadeaux digitales conformes ou remboursement sur facture modérée par nos équipes."
+                pitch: "🚨 RED FLAG URSSAF ! Il est strictement interdit de proratiser les avantages ASC en fonction du temps de travail : un salarié à temps partiel doit recevoir exactement le même montant qu'un temps plein."
             },
             {
-                situation: "« Une PME de 36 salariés sans CSE distribue via Leeto une carte cadeau de Noël de 200 € par salarié en 2026. »",
+                situation: "« Le CSE finance la brique Comptabilité & Gestion financière de son abonnement Leeto sur son budget de fonctionnement (AEP). »",
                 isCompliant: true,
-                pitch: "✅ CONFORME ! En l'absence de CSE (< 50 salariés ou carence), l'employeur peut gérer directement les avantages sociaux et distribuer des cartes cadeaux exonérées via Leeto."
+                pitch: "✅ CONFORME ! Un logiciel de comptabilité et de gestion financière du CSE s'impute légitimement sur le budget de fonctionnement (0,20 %), préservant 100 % du budget ASC pour les salariés !"
             },
             {
-                situation: "« Le CSE verse 200 € de carte cadeau aux CDI temps plein, mais 100 € aux salariés à mi-temps et 0 € aux apprentis. »",
+                situation: "« En fin d'année, il reste 8 000 € d'excédent sur le budget de fonctionnement AEP : les élus votent le transfert des 8 000 € vers le budget ASC pour gâter les salariés. »",
                 isCompliant: false,
-                pitch: "🚨 RED FLAG DISCRIMINATION ! Interdiction formelle de proratiser selon le temps de travail ou d'exclure les apprentis."
+                pitch: "🚨 RED FLAG ! Le transfert d'excédent annuel AEP vers l'ASC est plafonné par la loi à 10 % maximum de cet excédent (soit 800 € ici, et non 8 000 € !)."
             },
             {
-                situation: "« Le CSE rembourse 320 € d'abonnements théâtre, musée et places de cinéma sur l'année à chaque salarié via une subvention 100 % culturelle. »",
-                isCompliant: true,
-                pitch: "✅ CONFORME ! Les prestations 100 % culturelles échappent au plafond des 5 % du PMSS (200 € / 204 €) ! Argument Leeto : billetterie +500 000 offres et modération des factures culturelles par les équipes Leeto."
-            },
-            {
-                situation: "« En clôture annuelle, le CSE vote en réunion le transfert de 25 % de son excédent annuel de fonctionnement (AEP) vers le budget ASC. »",
+                situation: "« Le CSE rembourse 150 € d'inscription au club de tennis à chaque salarié sur simple attestation sur l'honneur, sans demander la facture nominative. »",
                 isCompliant: false,
-                pitch: "🚨 RED FLAG CODE DU TRAVAIL ! Le transfert d'excédent annuel AEP vers ASC est strictement plafonné à 10 % (et non 25 %). La compta Leeto sécurise le calcul exact de ce plafond."
+                pitch: "🚨 RED FLAG URSSAF ! Sans facture nominative acquittée, le remboursement ASC est requalifié en complément de salaire chargé. Chez Leeto : nos équipes modèrent chaque facture salarié pour garantir 100 % de conformité !"
             },
             {
-                situation: "« Le CSE offre une carte cadeau multi-enseignes de 190 € à tous les salariés en juillet pour l'événement 'Départ en vacances d'été'. »",
+                situation: "« Une PME de 32 salariés sans CSE distribue directement 200 € de cartes cadeaux Noël exonérées via l'offre PME Leeto en décembre 2026. »",
+                isCompliant: true,
+                pitch: "✅ CONFORME ! En l'absence de CSE (< 50 salariés), l'employeur applique directement les mêmes règles et plafonds d'exonération URSSAF (200 € en 2026 / 204 € en 2027) avec zéro charge sociale !"
+            },
+            {
+                situation: "« Pour récompenser uniquement les meilleurs commerciaux ayant dépassé leurs objectifs, le CSE leur verse 200 € de cartes cadeaux ASC. »",
                 isCompliant: false,
-                pitch: "🚨 RED FLAG URSSAF ! Les vacances d'été ne font PAS partie des 11 événements URSSAF ouvrant droit aux bons d'achat multi-enseignes (il faut passer par des subventions vacances sur facture modérée par Leeto ou ANCV)."
+                pitch: "🚨 RED FLAG ABSOLU ! Lier un avantage CSE à la performance professionnelle ou au mérite individuel le transforme immédiatement en prime salariale soumise à 100 % aux cotisations !"
             },
             {
-                situation: "« Les équipes Leeto vérifient que la facture de salle de sport déposée par le salarié est bien nominative et acquittée avant déclenchement du remboursement ASC. »",
+                situation: "« Le CSE accorde 200 € de bon d'achat Rentrée Scolaire en septembre 2026 pour la fille de 22 ans d'un salarié, après avoir archivé son certificat de scolarité universitaire. »",
                 isCompliant: true,
-                pitch: "✅ CONFORME & DIFFÉRENCIANT ! C'est la modération des factures de subventions incluse chez Leeto : gain de temps massif pour le trésorier et dossier blindé en cas de contrôle URSSAF."
+                pitch: "✅ CONFORME ! Le bon Rentrée Scolaire est exonéré pour les enfants de moins de 26 ans dans l'année civile, dès lors que le certificat de scolarité est bien conservé."
             },
             {
-                situation: "« Un CSE offre un bon d'achat unique de 230 € à Noël 2026 à un salarié sans enfant en pensant ne payer des charges que sur les 30 € de dépassement. »",
+                situation: "« Le CSE offre une carte cadeau unique de 240 € pour Noël 2026 en pensant que seuls les 40 € au-dessus de 200 € seront soumis à cotisations URSSAF. »",
                 isCompliant: false,
-                pitch: "🚨 RED FLAG EFFET DE SEUIL ! En cas de dépassement du seuil de 200 € (204 € en 2027), les cotisations sociales sont dues sur la TOTALITÉ des 230 € dès le 1er euro !"
+                pitch: "🚨 RED FLAG ! C'est l'effet de seuil URSSAF : en cas de dépassement du plafond de 200 € (204 € en 2027), la carte est soumise à cotisations dès le 1er euro sur la totalité des 240 € !"
             },
             {
-                situation: "« Un salarié cumule en 2026 : 180 € pour son PACS + 180 € pour la naissance de son enfant + 200 € à Noël, avec justificatifs et bons fléchés par événement. »",
-                isCompliant: true,
-                pitch: "✅ 100 % CONFORME ! Le cumul au-delà de 200 € sur l'année est exonéré dès lors que chaque événement concerne réellement le salarié, respecte ≤ 200 € par événement et flèche les rayons autorisés."
+                situation: "« Les cartes cadeaux Noël du CSE permettent aussi d'acheter du carburant et de l'alimentaire courant (pâtes, lessive) en supermarché. »",
+                isCompliant: false,
+                pitch: "🚨 RED FLAG URSSAF ! Un bon d'achat exonéré doit exclure le carburant et l'alimentaire courant non festif (seul l'alimentaire de luxe/festif type foie gras, saumon, champagne est admis à Noël). Les cartes Leeto bloquent nativement les rayons non conformes !"
             },
             {
-                situation: "« Le CSE finance son abonnement au logiciel comptable Leeto sur son budget de fonctionnement AEP (0,20 % MSB). »",
+                situation: "« Un apprenti arrivé il y a 10 jours dans l'entreprise en décembre reçoit exactement la même carte cadeau Noël que les CDI présents depuis 10 ans. »",
                 isCompliant: true,
-                pitch: "✅ CONFORME ! Les outils de gestion administrative et comptable du CSE sont imputables sur le budget AEP (et la part billetterie/ASC sur le budget ASC), ce qui préserve le budget cadeaux des salariés !"
+                pitch: "✅ CONFORME ! Apprentis et nouveaux embauchés bénéficient des mêmes avantages ASC sans discrimination d'ancienneté ni de statut."
             },
             {
-                situation: "« Le CSE module le montant d'une subvention vacances (de 100 € à 250 €) selon le quotient familial des salariés, sans exclure personne. »",
+                situation: "« Le CSE module le montant de sa subvention vacances entre 120 € et 250 € selon le quotient familial des salariés, tout le monde touchant au moins 120 €. »",
                 isCompliant: true,
-                pitch: "✅ CONFORME ! Autant l'ancienneté ou le temps partiel sont interdits, autant moduler une subvention selon des critères sociaux objectifs et non discriminatoires (quotient familial) sans ramener personne à 0 € est admis !"
+                pitch: "✅ CONFORME ! Autant l'ancienneté ou le temps partiel sont interdits, autant moduler une subvention selon des critères sociaux objectifs et non discriminatoires (quotient familial) sans exclure personne à 0 € est admis !"
             }
         ];
+
+        let AUDIT_CASES = JSON.parse(JSON.stringify(DEFAULT_AUDIT_CASES));
 
         let auditOrder = [];
         let auditIdx = 0;
         let auditTimeLeft = 60;
-        let auditInterval = null;
+        let auditTimerInterval = null;
         let auditStreak = 0;
-        let auditCombo = 1;
         let auditRunScore = 0;
         let auditCorrectCount = 0;
-        let auditAnsweredCount = 0;
+        let auditTotalAnswered = 0;
+        let auditAwaitingNext = false;
         let auditIsRunning = false;
-        let auditWaitingNext = false;
 
-        function computeComboFromStreak(streak) {
-            if (streak >= 5) return 3;
-            if (streak >= 3) return 2;
+        function getAuditComboMultiplier() {
+            if (auditStreak >= 5) return 3;
+            if (auditStreak >= 3) return 2;
             return 1;
         }
 
-        function startAuditGame() {
-            if (!activeSpotlightId && players.length > 0) {
-                activeSpotlightId = players[0].id;
-            }
-            if (auditInterval) clearInterval(auditInterval);
+        function updateAuditHud() {
+            const tEl = document.getElementById('auditTimerDisplay');
+            const cEl = document.getElementById('auditComboDisplay');
+            const sEl = document.getElementById('auditScoreDisplay');
+            const mult = getAuditComboMultiplier();
 
-            auditOrder = AUDIT_CASES.map((_, i) => i).sort(() => Math.random() - 0.5);
+            if (tEl) {
+                tEl.textContent = `${Math.max(0, auditTimeLeft)}s`;
+                tEl.className = auditTimeLeft <= 10
+                    ? 'font-mono font-black text-3xl sm:text-4xl text-neonPink mt-1'
+                    : 'font-mono font-black text-3xl sm:text-4xl text-neonCyan mt-1';
+            }
+            if (cEl) {
+                const color = mult === 3 ? 'text-neonPink' : (mult === 2 ? 'text-gold' : 'text-white');
+                cEl.className = `font-display font-black text-3xl sm:text-4xl ${color} mt-1`;
+                cEl.innerHTML = `x${mult} <span class="text-xs text-slate-400 font-mono">(${auditStreak} série)</span>`;
+            }
+            if (sEl) {
+                sEl.textContent = `${auditRunScore >= 0 ? '+' : ''}${auditRunScore} 🪙`;
+                sEl.className = auditRunScore >= 0
+                    ? 'font-mono font-black text-3xl sm:text-4xl text-leeto mt-1'
+                    : 'font-mono font-black text-3xl sm:text-4xl text-neonPink mt-1';
+            }
+        }
+
+        function startAuditGame() {
+            if (auditTimerInterval) clearInterval(auditTimerInterval);
+
+            auditOrder = AUDIT_CASES.map((_, idx) => idx).sort(() => Math.random() - 0.5);
             auditIdx = 0;
             auditTimeLeft = 60;
             auditStreak = 0;
-            auditCombo = 1;
             auditRunScore = 0;
             auditCorrectCount = 0;
-            auditAnsweredCount = 0;
+            auditTotalAnswered = 0;
+            auditAwaitingNext = false;
             auditIsRunning = true;
-            auditWaitingNext = false;
 
             document.getElementById('auditStartScreen').classList.add('hidden');
             document.getElementById('auditEndScreen').classList.add('hidden');
             document.getElementById('auditPlayScreen').classList.remove('hidden');
 
-            const p = players.find(pl => pl.id === activeSpotlightId);
-            document.getElementById('auditRunningPlayer').textContent = p ? p.name : 'Sales';
-
-            updateAuditHUD();
+            updateAuditHud();
             renderAuditCase();
             playSfx('chip');
 
-            auditInterval = setInterval(() => {
+            auditTimerInterval = setInterval(() => {
+                // On met le décompte en pause pendant la lecture du débrief pédagogique Leeto
+                if (!auditIsRunning || auditAwaitingNext) return;
                 auditTimeLeft--;
-                updateAuditHUD();
+                updateAuditHud();
                 if (auditTimeLeft <= 5 && auditTimeLeft > 0) playSfx('tick');
                 if (auditTimeLeft <= 0) {
-                    finishAuditGame();
+                    endAuditGame();
                 }
             }, 1000);
         }
 
-        function updateAuditHUD() {
-            document.getElementById('auditTimerDisplay').textContent = `${auditTimeLeft}s`;
-            document.getElementById('auditComboDisplay').innerHTML = `x${auditCombo} <span class="text-xs text-slate-400 font-mono">(${auditStreak}🔥)</span>`;
-            const sign = auditRunScore > 0 ? `+${auditRunScore}` : `${auditRunScore}`;
-            document.getElementById('auditScoreDisplay').textContent = `${sign} 🪙`;
-        }
-
         function renderAuditCase() {
-            auditWaitingNext = false;
+            if (auditIdx >= auditOrder.length) {
+                endAuditGame();
+                return;
+            }
+            auditAwaitingNext = false;
             const item = AUDIT_CASES[auditOrder[auditIdx]];
-            document.getElementById('auditCaseCounter').textContent = `Cas ${auditIdx + 1} / ${AUDIT_CASES.length}`;
+
+            document.getElementById('auditCaseCounter').textContent = `Cas ${auditIdx + 1} / ${auditOrder.length}`;
             document.getElementById('auditSituationText').textContent = item.situation;
             document.getElementById('auditActionButtons').classList.remove('hidden');
             document.getElementById('auditFeedbackCard').classList.add('hidden');
         }
 
-        // userSaysCompliant : false = RED FLAG (Flèche gauche), true = CONFORME (Flèche droite)
         function answerAudit(userSaysCompliant) {
-            if (!auditIsRunning || auditWaitingNext) return;
-            auditWaitingNext = true;
-            auditAnsweredCount++;
+            if (!auditIsRunning || auditAwaitingNext) return;
+            auditAwaitingNext = true;
+            auditTotalAnswered++;
 
             const item = AUDIT_CASES[auditOrder[auditIdx]];
-            const isCorrect = userSaysCompliant === item.isCompliant;
+            const isRight = (userSaysCompliant === item.isCompliant);
+            const active = players.find(p => p.id === activeSpotlightId);
 
-            document.getElementById('auditActionButtons').classList.add('hidden');
-            const fbCard = document.getElementById('auditFeedbackCard');
-            const fbTitle = document.getElementById('auditFeedbackTitle');
-            const fbPitch = document.getElementById('auditFeedbackPitch');
+            const titleEl = document.getElementById('auditFeedbackTitle');
+            const pitchEl = document.getElementById('auditFeedbackPitch');
+            const cardEl = document.getElementById('auditFeedbackCard');
 
-            if (isCorrect) {
-                auditCorrectCount++;
+            if (isRight) {
                 auditStreak++;
-                auditCombo = computeComboFromStreak(auditStreak);
-                const gain = 30 * auditCombo;
-                auditRunScore += gain;
-                fbTitle.className = 'font-display font-black text-base sm:text-lg text-leeto';
-                fbTitle.textContent = `🎯 EXACT ! +${gain} 🪙 (Série ${auditStreak} • Combo x${auditCombo})`;
-                playSfx(auditCombo >= 2 ? 'jackpot' : 'chip');
+                auditCorrectCount++;
+                const mult = getAuditComboMultiplier();
+                const pts = 30 * mult;
+                auditRunScore += pts;
+                if (active) adjustChips(active.id, pts, true);
+
+                playSfx(mult >= 2 ? 'jackpot' : 'chip');
+                titleEl.className = 'font-display font-black text-base sm:text-lg text-leeto';
+                titleEl.textContent = `🎯 BIEN VU ! +${pts} 🪙 (Combo x${mult})`;
+                cardEl.className = 'p-5 rounded-2xl bg-velvet/95 border-2 border-leeto space-y-3';
             } else {
                 auditStreak = 0;
-                auditCombo = 1;
                 auditRunScore -= 20;
-                fbTitle.className = 'font-display font-black text-base sm:text-lg text-neonPink';
-                fbTitle.textContent = `💥 ERREUR ! -20 🪙 (Combo retombé à x1)`;
+                if (active) adjustChips(active.id, -20, true);
+
                 playSfx('buzzer');
+                titleEl.className = 'font-display font-black text-base sm:text-lg text-neonPink';
+                titleEl.textContent = `💥 ERREUR D'AUDIT ! -20 🪙 (Combo remis à x1)`;
+                cardEl.className = 'p-5 rounded-2xl bg-velvet/95 border-2 border-neonPink space-y-3';
             }
 
-            updateAuditHUD();
-            fbPitch.textContent = item.pitch;
-            fbCard.classList.remove('hidden');
+            pitchEl.textContent = item.pitch;
+            updateAuditHud();
+            document.getElementById('auditActionButtons').classList.add('hidden');
+            cardEl.classList.remove('hidden');
         }
 
         function nextAuditCase() {
             if (!auditIsRunning) return;
             auditIdx++;
-            if (auditIdx >= AUDIT_CASES.length) {
-                finishAuditGame();
+            if (auditIdx >= auditOrder.length || auditTimeLeft <= 0) {
+                endAuditGame();
             } else {
-                playSfx('flip');
                 renderAuditCase();
+                playSfx('flip');
             }
         }
 
-        function finishAuditGame() {
+        function endAuditGame() {
             auditIsRunning = false;
-            auditWaitingNext = false;
-            if (auditInterval) {
-                clearInterval(auditInterval);
-                auditInterval = null;
+            auditAwaitingNext = false;
+            if (auditTimerInterval) {
+                clearInterval(auditTimerInterval);
+                auditTimerInterval = null;
             }
 
             document.getElementById('auditPlayScreen').classList.add('hidden');
             document.getElementById('auditEndScreen').classList.remove('hidden');
 
-            const p = players.find(pl => pl.id === activeSpotlightId);
-            if (p && auditRunScore !== 0) {
-                adjustChips(p.id, auditRunScore, true);
-            }
+            const active = players.find(p => p.id === activeSpotlightId);
+            const playerLabel = active ? escapeHtml(active.name) : 'L\'équipe';
+            const accuracy = auditTotalAnswered > 0 ? Math.round((auditCorrectCount / auditTotalAnswered) * 100) : 0;
 
-            const pName = p ? escapeHtml(p.name) : 'Le joueur';
-            const deltaLabel = auditRunScore >= 0 ? `+${auditRunScore} jetons 🪙` : `${auditRunScore} jetons 🪙`;
-
-            document.getElementById('auditFinalSummary').innerHTML =
-                `<strong>${pName}</strong> termine l'Audit Flash avec <strong class="text-gold">${deltaLabel}</strong> ajoutés à son tapis !`;
+            document.getElementById('auditFinalSummary').innerHTML = `
+                <strong>${playerLabel}</strong> termine le run avec <strong class="text-leeto">${auditRunScore >= 0 ? '+' : ''}${auditRunScore} 🪙</strong> et <strong>${auditCorrectCount}/${auditTotalAnswered}</strong> audits justes !
+            `;
 
             document.getElementById('auditStatsBoxes').innerHTML = `
-                <div class="p-3 rounded-2xl bg-velvet/90 border border-white/10">
+                <div class="p-3 rounded-2xl bg-velvet border border-white/10">
                     <div class="text-[11px] text-slate-400 uppercase font-bold">Précision</div>
-                    <div class="font-mono font-black text-xl text-white mt-0.5">${auditCorrectCount} / ${auditAnsweredCount}</div>
+                    <div class="font-mono font-black text-xl text-gold mt-0.5">${accuracy}%</div>
                 </div>
-                <div class="p-3 rounded-2xl bg-velvet/90 border border-white/10">
-                    <div class="text-[11px] text-slate-400 uppercase font-bold">Temps restant</div>
-                    <div class="font-mono font-black text-xl text-neonCyan mt-0.5">${Math.max(0, auditTimeLeft)}s</div>
+                <div class="p-3 rounded-2xl bg-velvet border border-white/10">
+                    <div class="text-[11px] text-slate-400 uppercase font-bold">Cas traités</div>
+                    <div class="font-mono font-black text-xl text-neonCyan mt-0.5">${auditTotalAnswered}</div>
                 </div>
-                <div class="p-3 rounded-2xl bg-velvet/90 border border-white/10">
-                    <div class="text-[11px] text-slate-400 uppercase font-bold">Butin Net</div>
-                    <div class="font-mono font-black text-xl text-gold mt-0.5">${auditRunScore >= 0 ? '+' + auditRunScore : auditRunScore} 🪙</div>
+                <div class="p-3 rounded-2xl bg-velvet border border-white/10">
+                    <div class="text-[11px] text-slate-400 uppercase font-bold">Gain net</div>
+                    <div class="font-mono font-black text-xl text-leeto mt-0.5">${auditRunScore >= 0 ? '+' : ''}${auditRunScore} 🪙</div>
                 </div>
             `;
 
-            if (auditRunScore >= 180) {
-                playSfx('jackpot');
-                launchConfetti(90);
+            playSfx('jackpot');
+            if (auditRunScore > 0) launchConfetti(75);
+        }
+
+        /* =====================================================================
+           10. SYNCHRONISATION GOOGLE SHEET EN DIRECT & SIGNALEMENTS CONTINUS
+           ===================================================================== */
+        const GSHEET_URL_STORAGE_KEY = 'leeto_casino_gsheet_url_v1';
+        const GSHEET_WEBHOOK_STORAGE_KEY = 'leeto_casino_gsheet_webhook_v1';
+        const LOCAL_REPORTS_STORAGE_KEY = 'leeto_casino_local_reports_v1';
+
+        let activeSheetUrl = '';
+        let activeWebhookUrl = '';
+        let lastSheetSyncTime = null;
+        let isSheetConnected = false;
+        let currentReportContext = { game: '', preview: '' };
+
+        function extractGoogleSheetId(urlOrId) {
+            const clean = (urlOrId || '').trim();
+            if (!clean) return null;
+            const match = clean.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            if (match && match[1]) return match[1];
+            if (/^[a-zA-Z0-9-_]{20,}$/.test(clean)) return clean;
+            return null;
+        }
+
+        // Parseur CSV RFC-4180 robuste (gère guillemets, virgules et sauts de ligne dans les cellules)
+        function parseCsvRows(csvText) {
+            const text = (csvText || '').replace(/^\uFEFF/, '');
+            const rows = [];
+            let row = [];
+            let field = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const next = text[i + 1];
+
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') {
+                        field += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        field += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        row.push(field.trim());
+                        field = '';
+                    } else if (ch === '\r' && next === '\n') {
+                        row.push(field.trim());
+                        rows.push(row);
+                        row = [];
+                        field = '';
+                        i++;
+                    } else if (ch === '\n' || ch === '\r') {
+                        row.push(field.trim());
+                        rows.push(row);
+                        row = [];
+                        field = '';
+                    } else {
+                        field += ch;
+                    }
+                }
+            }
+            if (field.length > 0 || row.length > 0) {
+                row.push(field.trim());
+                rows.push(row);
+            }
+            return rows.filter(r => r.some(cell => cell !== ''));
+        }
+
+        async function fetchSheetTabCsv(sheetId, tabName) {
+            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tabName)}`;
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status} sur l'onglet ${tabName}`);
+            const text = await res.text();
+            if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+                throw new Error('Partagez le Google Sheet en mode "Tous les utilisateurs disposant du lien = Lecteur".');
+            }
+            return parseCsvRows(text);
+        }
+
+        async function syncFromGoogleSheet(silentOnInit = false) {
+            const urlToUse = activeSheetUrl || DEFAULT_GOOGLE_SHEET_URL;
+            const sheetId = extractGoogleSheetId(urlToUse);
+            if (!sheetId) {
+                if (!silentOnInit) {
+                    showToast(`⚠️ Collez d'abord un lien Google Sheet valide.`, 'pink');
+                }
+                updateSheetStatusUI();
+                return;
+            }
+
+            const syncIcon = document.getElementById('headerQuickSyncIcon');
+            if (syncIcon) syncIcon.classList.add('animate-spin');
+
+            try {
+                const syncedTabs = [];
+
+                // 1. Onglet Roleplay (colonnes : segment, rouleau, texte)
+                try {
+                    const rpRows = await fetchSheetTabCsv(sheetId, 'Roleplay');
+                    if (rpRows.length > 1) {
+                        const hdr = rpRows[0].map(h => h.toLowerCase());
+                        if (hdr.some(h => h.includes('rouleau') || h.includes('reel')) && hdr.some(h => h.includes('texte') || h.includes('text'))) {
+                            const parsedRp = rpRows.slice(1).map(r => {
+                                const segRaw = (r[0] || 'CSE').toUpperCase();
+                                const segment = segRaw.includes('PME') ? 'PME' : (segRaw.includes('ALL') || segRaw.includes('TOUS') ? 'ALL' : 'CSE');
+                                const reel = parseInt(r[1], 10);
+                                const text = (r[2] || '').trim();
+                                return { segment, reel, text };
+                            }).filter(item => [1, 2, 3].includes(item.reel) && item.text.length > 0);
+
+                            if (parsedRp.length >= 3) {
+                                ROLEPLAY_ITEMS = parsedRp;
+                                syncedTabs.push(`Roleplay (${parsedRp.length})`);
+                            }
+                        }
+                    }
+                } catch (e) {}
+
+                // 2. Onglet Battlecards (colonnes : cle, categorie, profil, objection, piege, attaque, question_killer)
+                try {
+                    const bcRows = await fetchSheetTabCsv(sheetId, 'Battlecards');
+                    if (bcRows.length > 1) {
+                        const hdr = bcRows[0].map(h => h.toLowerCase());
+                        if (hdr.length >= 6 && hdr.some(h => h.includes('objection') || h.includes('quote') || h.includes('attaque'))) {
+                            const parsedBc = bcRows.slice(1).map((r, i) => ({
+                                key: (r[0] || `Card_${i + 1}`).trim(),
+                                category: (r[1] || r[0] || 'Objection').trim(),
+                                profile: (r[2] || 'Prospect CSE').trim(),
+                                quote: (r[3] || '').trim(),
+                                trap: (r[4] || '').trim(),
+                                attack: (r[5] || '').trim(),
+                                killer: (r[6] || '').trim()
+                            })).filter(c => c.quote && c.attack);
+
+                            if (parsedBc.length > 0) {
+                                BATTLECARDS = parsedBc;
+                                bjFilteredList = [...BATTLECARDS];
+                                bjIndex = 0;
+                                rebuildBlackjackFilterSelect();
+                                renderBlackjackCard();
+                                syncedTabs.push(`Battlecards (${parsedBc.length})`);
+                            }
+                        }
+                    }
+                } catch (e) {}
+
+                // 3. Onglet Quiz (colonnes : theme, question, option_a, option_b, option_c, option_d, bonne_reponse_1_4, explication, angle_leeto)
+                try {
+                    const qzRows = await fetchSheetTabCsv(sheetId, 'Quiz');
+                    if (qzRows.length > 1) {
+                        const hdr = qzRows[0].map(h => h.toLowerCase());
+                        if (hdr.length >= 7 && hdr.some(h => h.includes('question')) && hdr.some(h => h.includes('option'))) {
+                            const parsedQz = qzRows.slice(1).map(r => {
+                                const ansRaw = (r[6] || '1').trim().toUpperCase();
+                                let correct = 0;
+                                if (ansRaw === '2' || ansRaw === 'B') correct = 1;
+                                else if (ansRaw === '3' || ansRaw === 'C') correct = 2;
+                                else if (ansRaw === '4' || ansRaw === 'D') correct = 3;
+                                return {
+                                    topic: (r[0] || 'Quiz CSE & URSSAF').trim(),
+                                    question: (r[1] || '').trim(),
+                                    options: [(r[2] || '').trim(), (r[3] || '').trim(), (r[4] || '').trim(), (r[5] || '').trim()],
+                                    correct,
+                                    explanation: (r[7] || '').trim(),
+                                    salesAngle: (r[8] || '').trim()
+                                };
+                            }).filter(q => q.question && q.options.every(o => o.length > 0));
+
+                            if (parsedQz.length > 0) {
+                                QUIZ_QUESTIONS = parsedQz;
+                                restartQuiz();
+                                syncedTabs.push(`Quiz (${parsedQz.length})`);
+                            }
+                        }
+                    }
+                } catch (e) {}
+
+                // 4. Onglet Audit (colonnes : situation, conforme_oui_non, argument_leeto)
+                try {
+                    const auRows = await fetchSheetTabCsv(sheetId, 'Audit');
+                    if (auRows.length > 1) {
+                        const hdr = auRows[0].map(h => h.toLowerCase());
+                        if (hdr.some(h => h.includes('situation')) && hdr.some(h => h.includes('conforme'))) {
+                            const parsedAu = auRows.slice(1).map(r => {
+                                const flag = (r[1] || '').trim().toUpperCase();
+                                const isCompliant = ['OUI', 'TRUE', 'VRAI', 'CONFORME', '1', 'YES'].includes(flag);
+                                return {
+                                    situation: (r[0] || '').trim(),
+                                    isCompliant,
+                                    pitch: (r[2] || '').trim()
+                                };
+                            }).filter(a => a.situation && a.pitch);
+
+                            if (parsedAu.length > 0) {
+                                AUDIT_CASES = parsedAu;
+                                syncedTabs.push(`Audit (${parsedAu.length})`);
+                            }
+                        }
+                    }
+                } catch (e) {}
+
+                if (syncedTabs.length === 0) {
+                    throw new Error('Aucun onglet reconnu (vérifiez les noms : Roleplay, Battlecards, Quiz, Audit et le partage Lecteur).');
+                }
+
+                isSheetConnected = true;
+                lastSheetSyncTime = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                updateSheetStatusUI();
+                updateSegmentBadgesUI();
+
+                if (!silentOnInit) {
+                    playSfx('jackpot');
+                    showToast(`🟢 Google Sheet synchronisé (${syncedTabs.join(' • ')}) !`, 'leeto');
+                }
+            } catch (err) {
+                isSheetConnected = false;
+                updateSheetStatusUI();
+                if (!silentOnInit) {
+                    playSfx('buzzer');
+                    showToast(`⚠️ Synchro impossible : ${escapeHtml(err.message || 'Vérifiez le partage du Sheet')}`, 'pink');
+                }
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('animate-spin');
+            }
+        }
+
+        function updateSheetStatusUI() {
+            const dotH = document.getElementById('headerSheetDot');
+            const lblH = document.getElementById('headerSheetLabel');
+            const quickBtn = document.getElementById('headerQuickSyncBtn');
+            const dotM = document.getElementById('sheetModalStatusDot');
+            const titleM = document.getElementById('sheetModalStatusTitle');
+            const statsM = document.getElementById('sheetModalStatsText');
+            const snippetEl = document.getElementById('githubSheetSnippet');
+
+            const countsText = `${ROLEPLAY_ITEMS.length} items Roleplay • ${BATTLECARDS.length} Battlecards • ${QUIZ_QUESTIONS.length} QCM • ${AUDIT_CASES.length} cas Audit`;
+            if (statsM) statsM.textContent = countsText;
+
+            if (isSheetConnected) {
+                if (dotH) dotH.className = 'w-2.5 h-2.5 rounded-full bg-leeto shadow-[0_0_8px_#00E599]';
+                if (lblH) lblH.textContent = 'Sync Live';
+                if (quickBtn) {
+                    quickBtn.classList.remove('hidden');
+                    quickBtn.classList.add('flex');
+                }
+                if (dotM) dotM.className = 'w-3 h-3 rounded-full bg-leeto shadow-[0_0_10px_#00E599]';
+                if (titleM) titleM.textContent = `🟢 Connecté au Google Sheet (dernière synchro à ${lastSheetSyncTime})`;
             } else {
+                const hasUrl = Boolean(extractGoogleSheetId(activeSheetUrl || DEFAULT_GOOGLE_SHEET_URL));
+                if (dotH) dotH.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                if (lblH) lblH.textContent = 'Sheet';
+                if (quickBtn) {
+                    if (hasUrl) {
+                        quickBtn.classList.remove('hidden');
+                        quickBtn.classList.add('flex');
+                    } else {
+                        quickBtn.classList.add('hidden');
+                        quickBtn.classList.remove('flex');
+                    }
+                }
+                if (dotM) dotM.className = 'w-3 h-3 rounded-full bg-amber-400';
+                if (titleM) titleM.textContent = 'Base locale intégrée active (Google Sheet non connecté)';
+            }
+
+            if (snippetEl) {
+                const sUrl = (activeSheetUrl || DEFAULT_GOOGLE_SHEET_URL || '').replace(/"/g, '');
+                const wUrl = (activeWebhookUrl || DEFAULT_FEEDBACK_WEBHOOK_URL || '').replace(/"/g, '');
+                snippetEl.value = `const DEFAULT_GOOGLE_SHEET_URL = "${sUrl}";\nconst DEFAULT_FEEDBACK_WEBHOOK_URL = "${wUrl}";`;
+            }
+
+            updateLocalReportsCountUI();
+        }
+
+        function openSheetSyncModal() {
+            document.getElementById('gsheetUrlInput').value = activeSheetUrl || DEFAULT_GOOGLE_SHEET_URL || '';
+            document.getElementById('gsheetWebhookInput').value = activeWebhookUrl || DEFAULT_FEEDBACK_WEBHOOK_URL || '';
+            updateSheetStatusUI();
+            document.getElementById('sheetSyncModal').classList.remove('hidden');
+            playSfx('tick');
+        }
+
+        function closeSheetSyncModal() {
+            document.getElementById('sheetSyncModal').classList.add('hidden');
+        }
+
+        function saveAndSyncSheet() {
+            const val = document.getElementById('gsheetUrlInput').value.trim();
+            activeSheetUrl = val;
+            try {
+                if (val) localStorage.setItem(GSHEET_URL_STORAGE_KEY, val);
+                else localStorage.removeItem(GSHEET_URL_STORAGE_KEY);
+            } catch (e) {}
+            updateSheetStatusUI();
+            syncFromGoogleSheet(false);
+        }
+
+        function saveWebhookUrl(val) {
+            activeWebhookUrl = (val || '').trim();
+            try {
+                if (activeWebhookUrl) localStorage.setItem(GSHEET_WEBHOOK_STORAGE_KEY, activeWebhookUrl);
+                else localStorage.removeItem(GSHEET_WEBHOOK_STORAGE_KEY);
+            } catch (e) {}
+            updateSheetStatusUI();
+        }
+
+        function disconnectGoogleSheet() {
+            activeSheetUrl = '';
+            isSheetConnected = false;
+            try { localStorage.removeItem(GSHEET_URL_STORAGE_KEY); } catch (e) {}
+            document.getElementById('gsheetUrlInput').value = '';
+
+            ROLEPLAY_ITEMS = JSON.parse(JSON.stringify(DEFAULT_ROLEPLAY_ITEMS));
+            BATTLECARDS = JSON.parse(JSON.stringify(DEFAULT_BATTLECARDS));
+            QUIZ_QUESTIONS = JSON.parse(JSON.stringify(DEFAULT_QUIZ_QUESTIONS));
+            AUDIT_CASES = JSON.parse(JSON.stringify(DEFAULT_AUDIT_CASES));
+
+            bjFilteredList = [...BATTLECARDS];
+            bjIndex = 0;
+            rebuildBlackjackFilterSelect();
+            renderBlackjackCard();
+            restartQuiz();
+            updateSheetStatusUI();
+            playSfx('chip');
+            showToast(`📦 Retour à la base locale Leeto par défaut.`, 'gold');
+        }
+
+        function toCsvLine(arr) {
+            return arr.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+        }
+
+        function triggerCsvDownload(filename, rows) {
+            const csvContent = '\uFEFF' + rows.map(toCsvLine).join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+            playSfx('chip');
+        }
+
+        function downloadTemplateCsv(tabKey) {
+            if (tabKey === 'Roleplay') {
+                const rows = [['segment', 'rouleau', 'texte']];
+                ROLEPLAY_ITEMS.forEach(i => rows.push([i.segment, i.reel, i.text]));
+                triggerCsvDownload('Roleplay.csv', rows);
+            } else if (tabKey === 'Battlecards') {
+                const rows = [['cle', 'categorie', 'profil', 'objection', 'piege', 'attaque', 'question_killer']];
+                BATTLECARDS.forEach(c => rows.push([c.key, c.category, c.profile, c.quote, c.trap, c.attack, c.killer]));
+                triggerCsvDownload('Battlecards.csv', rows);
+            } else if (tabKey === 'Quiz') {
+                const rows = [['theme', 'question', 'option_a', 'option_b', 'option_c', 'option_d', 'bonne_reponse_1_4', 'explication', 'angle_leeto']];
+                QUIZ_QUESTIONS.forEach(q => rows.push([
+                    q.topic, q.question, q.options[0], q.options[1], q.options[2], q.options[3], q.correct + 1, q.explanation, q.salesAngle
+                ]));
+                triggerCsvDownload('Quiz.csv', rows);
+            } else if (tabKey === 'Audit') {
+                const rows = [['situation', 'conforme_oui_non', 'argument_leeto']];
+                AUDIT_CASES.forEach(a => rows.push([a.situation, a.isCompliant ? 'OUI' : 'NON', a.pitch]));
+                triggerCsvDownload('Audit.csv', rows);
+            }
+        }
+
+        function copyTextFallback(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
                 playSfx('chip');
+                showToast(successMsg, 'leeto');
+            } catch (e) {
+                showToast(`⚠️ Copie bloquée par le navigateur.`, 'pink');
+            }
+            ta.remove();
+        }
+
+        function copyGithubSheetConfig() {
+            const el = document.getElementById('githubSheetSnippet');
+            copyTextFallback(el.value, `📋 Lignes de configuration GitHub Pages copiées !`);
+        }
+
+        function copyAppsScriptCode() {
+            const script = [
+                "function doPost(e) {",
+                "  var ss = SpreadsheetApp.getActiveSpreadsheet();",
+                "  var sh = ss.getSheetByName('Signalements') || ss.insertSheet('Signalements');",
+                "  if (sh.getLastRow() === 0) sh.appendRow(['Date', 'Jeu', 'Joueur', 'Contenu ciblé', 'Suggestion / Correction']);",
+                "  var d = JSON.parse(e.postData.contents);",
+                "  sh.appendRow([new Date(), d.game || '', d.author || '', d.preview || '', d.comment || '']);",
+                "  return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);",
+                "}"
+            ].join('\n');
+            copyTextFallback(script, `📋 Code Apps Script copié ! Collez-le dans Extensions > Apps Script > Déployer en application Web (Accès : Tout le monde).`);
+        }
+
+        /* SIGNALEMENTS & AMÉLIORATION CONTINUE ("🚩 Signaler") */
+        function getLocalReports() {
+            try {
+                const raw = localStorage.getItem(LOCAL_REPORTS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function updateLocalReportsCountUI() {
+            const lbl = document.getElementById('localReportsCountLabel');
+            if (!lbl) return;
+            const count = getLocalReports().length;
+            lbl.textContent = `${count} signalement${count > 1 ? 's' : ''} enregistré${count > 1 ? 's' : ''}`;
+        }
+
+        function openReportModal(gameKey) {
+            let preview = '';
+            if (gameKey === 'Roleplay') {
+                const r1 = document.getElementById('reel1Text')?.textContent.trim() || '';
+                const r2 = document.getElementById('reel2Text')?.textContent.trim() || '';
+                const r3 = document.getElementById('reel3Text')?.textContent.trim() || '';
+                preview = `[${currentRoleplaySegment}] 1) ${r1} | 2) ${r2} | 3) ${r3}`;
+            } else if (gameKey === 'Battlecards') {
+                const card = bjFilteredList[bjIndex];
+                preview = card ? `${card.category} — ${card.quote}` : '';
+            } else if (gameKey === 'Quiz') {
+                const q = QUIZ_QUESTIONS[quizOrder[quizIndex]];
+                preview = q ? `${q.topic} — ${q.question}` : '';
+            } else if (gameKey === 'Audit') {
+                const item = AUDIT_CASES[auditOrder[auditIdx]];
+                preview = item ? item.situation : '';
+            }
+
+            currentReportContext = { game: gameKey, preview };
+            document.getElementById('reportModalGameTag').textContent = `Mini-Jeu : ${gameKey}`;
+            document.getElementById('reportTargetPreview').textContent = preview || 'Élément actuel';
+            document.getElementById('reportCommentInput').value = '';
+            document.getElementById('reportQuestionModal').classList.remove('hidden');
+            playSfx('tick');
+            setTimeout(() => document.getElementById('reportCommentInput')?.focus(), 50);
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportQuestionModal').classList.add('hidden');
+        }
+
+        async function submitQuestionReport(e) {
+            e.preventDefault();
+            const comment = document.getElementById('reportCommentInput').value.trim();
+            if (!comment) return;
+
+            const activePlayer = players.find(p => p.id === activeSpotlightId);
+            const payload = {
+                date: new Date().toLocaleString('fr-FR'),
+                game: currentReportContext.game,
+                author: activePlayer ? activePlayer.name : 'Équipe Sales',
+                preview: currentReportContext.preview,
+                comment
+            };
+
+            const reports = getLocalReports();
+            reports.push(payload);
+            try { localStorage.setItem(LOCAL_REPORTS_STORAGE_KEY, JSON.stringify(reports)); } catch (err) {}
+            updateLocalReportsCountUI();
+
+            const webhook = activeWebhookUrl || DEFAULT_FEEDBACK_WEBHOOK_URL;
+            const btn = document.getElementById('reportSubmitBtn');
+            btn.disabled = true;
+
+            if (webhook) {
+                try {
+                    await fetch(webhook, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    closeReportModal();
+                    playSfx('chip');
+                    showToast(`🚩 Signalement envoyé directement dans l'onglet <strong>Signalements</strong> du Google Sheet !`, 'leeto');
+                } catch (err) {
+                    closeReportModal();
+                    showToast(`💾 Signalement enregistré localement (exportable depuis l'icône Sheet).`, 'gold');
+                }
+            } else {
+                closeReportModal();
+                playSfx('chip');
+                showToast(`🚩 Signalement enregistré ! Retrouvez-le ou connectez un Webhook dans <strong>📊 Sheet</strong>.`, 'gold');
+            }
+            btn.disabled = false;
+        }
+
+        function exportLocalReportsCsv() {
+            const reports = getLocalReports();
+            if (reports.length === 0) {
+                showToast(`ℹ️ Aucun signalement local à exporter.`, 'gold');
+                return;
+            }
+            const rows = [['date', 'jeu', 'auteur', 'element', 'commentaire']];
+            reports.forEach(r => rows.push([r.date, r.game, r.author, r.preview, r.comment]));
+            triggerCsvDownload('Signalements_Leeto.csv', rows);
+        }
+
+        function clearLocalReports() {
+            try { localStorage.removeItem(LOCAL_REPORTS_STORAGE_KEY); } catch (e) {}
+            updateLocalReportsCountUI();
+            playSfx('tick');
+        }
+
+        function initGoogleSheetAutoSync() {
+            try {
+                activeSheetUrl = localStorage.getItem(GSHEET_URL_STORAGE_KEY) || DEFAULT_GOOGLE_SHEET_URL || '';
+                activeWebhookUrl = localStorage.getItem(GSHEET_WEBHOOK_STORAGE_KEY) || DEFAULT_FEEDBACK_WEBHOOK_URL || '';
+            } catch (e) {
+                activeSheetUrl = DEFAULT_GOOGLE_SHEET_URL || '';
+                activeWebhookUrl = DEFAULT_FEEDBACK_WEBHOOK_URL || '';
+            }
+            updateSheetStatusUI();
+            if (extractGoogleSheetId(activeSheetUrl)) {
+                syncFromGoogleSheet(true);
             }
         }
 
         /* =====================================================================
-           10. RACCOURCIS CLAVIER GLOBAUX (ÉCHAP LOBBY, FLÈCHES AUDIT FLASH)
+           11. RACCOURCIS CLAVIER GLOBAUX (ÉCHAP MODALES, FLÈCHES AUDIT FLASH)
            ===================================================================== */
         window.addEventListener('keydown', (e) => {
             if (!isVipUnlocked) return;
 
-            const securityModalVisible = !document.getElementById('vipSecurityModal').classList.contains('hidden');
-            if (securityModalVisible) {
+            if (!document.getElementById('reportQuestionModal').classList.contains('hidden')) {
+                if (e.key === 'Escape') closeReportModal();
+                return;
+            }
+
+            if (!document.getElementById('sheetSyncModal').classList.contains('hidden')) {
+                if (e.key === 'Escape') closeSheetSyncModal();
+                return;
+            }
+
+            if (!document.getElementById('vipSecurityModal').classList.contains('hidden')) {
                 if (e.key === 'Escape') closeVipSecurityModal();
                 return;
             }
 
-            const lobbyVisible = !document.getElementById('lobbyModal').classList.contains('hidden');
-
-            if (lobbyVisible) {
-                if (e.key === 'Escape' && tableIsOpened && players.length > 0) {
-                    closeLobbyModal();
-                }
+            if (!document.getElementById('lobbyModal').classList.contains('hidden')) {
+                if (e.key === 'Escape') closeLobbyModal();
                 return;
             }
 
-            // Raccourcis clavier pour le Jeu 4 (Audit Flash 60s)
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
             if (currentTab === 'audit' && auditIsRunning) {
-                if (!auditWaitingNext) {
+                if (!auditAwaitingNext) {
                     if (e.key === 'ArrowLeft') {
                         e.preventDefault();
-                        answerAudit(false); // Red Flag URSSAF
+                        answerAudit(false);
                     } else if (e.key === 'ArrowRight') {
                         e.preventDefault();
-                        answerAudit(true);  // Conforme
+                        answerAudit(true);
                     }
-                } else if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                } else if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     nextAuditCase();
                 }
@@ -3403,29 +4375,30 @@
         });
 
         /* =====================================================================
-           11. INITIALISATION AU LANCEMENT : LOBBY SYSTÉMATIQUE & VIERGE
+           12. INITIALISATION AU LANCEMENT : SAS VIP & LOBBY MANUEL
            ===================================================================== */
         window.onload = function () {
             loadRosterFromStorage();
+            rebuildBlackjackFilterSelect();
             renderBlackjackCard();
             restartQuiz();
             selectQuizBet('prudent');
+            updateSegmentBadgesUI();
+            updateDuelTimerUI();
             drawWheel();
+            initGoogleSheetAutoSync();
 
-            // Ouvre systématiquement l'écran "OUVERTURE DE LA TABLE — CHOISISSEZ LES JOUEURS"
-            // avec le vivier DÉCOCHÉ par défaut pour laisser l'animateur choisir manuellement les présents.
+            // Ouvre systématiquement le Lobby avec vivier décoché pour une sélection 100% manuelle
             openLobbyModal(false);
 
-            // Vérifie le sas de mot de passe VIP
-            if (checkExistingVipAuth()) {
-                isVipUnlocked = true;
+            // Vérifie l'accès VIP (mot de passe par défaut : LEETO-VIP)
+            isVipUnlocked = checkExistingVipAuth();
+            if (isVipUnlocked) {
                 document.getElementById('authGateModal').classList.add('hidden');
+                setTimeout(() => document.getElementById('lobbyManualInput')?.focus(), 60);
             } else {
-                isVipUnlocked = false;
                 document.getElementById('authGateModal').classList.remove('hidden');
-                setTimeout(() => {
-                    document.getElementById('vipPasswordInput')?.focus();
-                }, 60);
+                setTimeout(() => document.getElementById('vipPasswordInput')?.focus(), 60);
             }
         };
     </script>
